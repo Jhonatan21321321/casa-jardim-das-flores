@@ -27,7 +27,7 @@ scene.fog = new THREE.Fog('#bcd7ea', 70, 180);
 const camera = new THREE.PerspectiveCamera(60, 1, 0.05, 400);
 camera.rotation.order = 'YXZ';
 scene.add(new THREE.HemisphereLight('#eef5ff', '#8b7b66', 0.75));
-scene.add(new THREE.AmbientLight('#ffffff', 0.28));
+scene.add(new THREE.AmbientLight('#ffffff', 0.15));
 const sun = new THREE.DirectionalLight('#fff4e2', 1.0);
 sun.position.set(-14, 32, 12); sun.target.position.set(5, 0, -15);
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
@@ -141,7 +141,8 @@ addEventListener('drop', async e => {
 
 // ---------- controles
 const keys = {};
-addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'KeyL') $('bLab').click(); });
+addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'KeyL') $('bLab').click(); if (e.code.startsWith('Arrow') && document.activeElement?.tagName !== 'SELECT') e.preventDefault(); });
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 addEventListener('keyup', e => { keys[e.code] = false; });
 start.addEventListener('click', () => {
   start.style.display = 'none';
@@ -201,7 +202,7 @@ function ondeEstou(fl) {
   if (modo === 'passear') {
     const z = ZONAS.find(q => q[0] === fl && P.x >= q[2] && P.x <= q[4] && P.z >= q[3] && P.z <= q[5]);
     s = (fl === 'G' ? 'Térreo' : 'Pavimento superior') + ' · <b>' + (z ? z[1] : 'Área externa') + '</b>';
-  } else s = '<b>' + CENAS[cena].nome + '</b> · arraste para girar, role para aproximar';
+  } else s = '<b>' + CENAS[cena].nome + '</b> · setas movem, Q/E giram, +/− aproximam';
   if (s !== ultimo) { $('where').innerHTML = s; ultimo = s; }
 }
 
@@ -224,6 +225,22 @@ function passo(dt) {
     camera.position.set(P.x, camY, -P.z); camera.rotation.set(pitch, yaw, 0);
     if (camera.fov !== 70) { camera.fov = 70; camera.updateProjectionMatrix(); }
   } else {
+    // teclado na vista de cima/órbita: setas ou WASD movem para os lados e para frente/trás mantendo a mesma vista;
+    // Q/E giram, +/- (ou PageUp/PageDown) aproximam; Shift acelera
+    const foco = document.activeElement && document.activeElement.tagName === 'SELECT';
+    if (!foco) {
+      let px = 0, pz = 0;
+      if (keys.ArrowUp || keys.KeyW) pz += 1; if (keys.ArrowDown || keys.KeyS) pz -= 1;
+      if (keys.ArrowRight || keys.KeyD) px += 1; if (keys.ArrowLeft || keys.KeyA) px -= 1;
+      const turbo = keys.ShiftLeft || keys.ShiftRight ? 2.5 : 1;
+      if (px || pz) {
+        const v = orb.r * .5 * dt * turbo, c = Math.cos(orb.th), s = Math.sin(orb.th);
+        orb.alvo.x += (px * c - pz * s) * v; orb.alvo.z += (-px * s - pz * c) * v;
+      }
+      if (keys.KeyQ) orb.th += 1.2 * dt * turbo; if (keys.KeyE) orb.th -= 1.2 * dt * turbo;
+      if (keys.Equal || keys.NumpadAdd || keys.PageUp) orb.r = Math.max(6, orb.r * (1 - 1.2 * dt * turbo));
+      if (keys.Minus || keys.NumpadSubtract || keys.PageDown) orb.r = Math.min(90, orb.r * (1 + 1.2 * dt * turbo));
+    }
     const a = orb.alvo;
     camera.position.set(a.x + orb.r * Math.sin(orb.th) * Math.cos(orb.ph), a.y + orb.r * Math.sin(orb.ph), a.z + orb.r * Math.cos(orb.th) * Math.cos(orb.ph));
     camera.up.set(0, 1, 0); if (orb.ph > 1.5) camera.up.set(-Math.sin(orb.th), 0, -Math.cos(orb.th));
