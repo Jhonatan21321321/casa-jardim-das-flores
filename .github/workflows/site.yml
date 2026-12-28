@@ -1,3 +1,4 @@
+# Só testa (a publicação é feita pelo GitHub Pages direto da branch main).
 name: Testar
 on:
   push:
