@@ -78,7 +78,8 @@ export function wall(ax, c, a, b, y0, y1, ops = [], ext = null, fl = 'G') {
     if (o.w) {
       seg(o.s, o.e, y0 + sill, y0 + head, MAT.vidro, 'sx');
     } else {
-      // É vão de porta (D): batentes de madeira escura (#5a3a22) nos dois lados e em cima (7 cm largura) e folha (#8f6540) aberta a 90°
+      // É vão de porta (D): batentes de madeira escura (#5a3a22) nos dois lados e em cima (7 cm largura)
+      // Só cria a folha de porta se a largura for <= 1.0m. Vãos maiores (> 1.0m) são de correr/passagem.
       const doorW = o.e - o.s;
       const batenteMat = M('#5a3a22');
       const folhaMat = M('#8f6540');
@@ -89,13 +90,17 @@ export function wall(ax, c, a, b, y0, y1, ops = [], ext = null, fl = 'G') {
         box(o.s, c - halfT, o.s + bw, c + halfT, y0, y0 + head, batenteMat, 'x');
         box(o.e - bw, c - halfT, o.e, c + halfT, y0, y0 + head, batenteMat, 'x');
         box(o.s, c - halfT, o.e, c + halfT, y0 + head - bw, y0 + head, batenteMat, 'x');
-        // Folha de porta aberta a 90° (não sólida)
-        box(o.s, c, o.s + 0.04, c + doorW, y0, y0 + head - 0.02, folhaMat, 'x');
+        if (doorW <= 1.0) {
+          // Folha de porta encostada na parede por dentro do cômodo (não sólida)
+          box(o.s, c + halfT, o.e, c + halfT + 0.04, y0, y0 + head - 0.02, folhaMat, 'x');
+        }
       } else {
         box(c - halfT, o.s, c + halfT, o.s + bw, y0, y0 + head, batenteMat, 'x');
         box(c - halfT, o.e - bw, c + halfT, o.e, y0, y0 + head, batenteMat, 'x');
         box(c - halfT, o.s, c + halfT, o.e, y0 + head - bw, y0 + head, batenteMat, 'x');
-        box(c, o.s, c + doorW, o.s + 0.04, y0, y0 + head - 0.02, folhaMat, 'x');
+        if (doorW <= 1.0) {
+          box(c + halfT, o.s, c + halfT + 0.04, o.e, y0, y0 + head - 0.02, folhaMat, 'x');
+        }
       }
     }
     p = o.e;
