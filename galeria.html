@@ -27,8 +27,8 @@ figcaption{padding:10px 12px;font-size:14px;opacity:.9}
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   fetch('renders/index.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : []).catch(() => []).then(lista => {
     const g = document.getElementById('g');
-    if (!lista.length) { g.innerHTML = '<p class="vazio">Ainda não há renders. Peça ao OpenClaw: “gere um render realista da fachada com o Gemini”.</p>'; return; }
-    g.innerHTML = lista.slice().reverse().map(r => `<figure><div class="par"><img src="${esc(r.base)}" alt="Vista do modelo 3D"><img src="${esc(r.render)}" alt="Render realista"></div><figcaption>${esc(r.cena)} · ${esc(r.data)}${r.nota ? ' · ' + esc(r.nota) : ''}</figcaption></figure>`).join('');
+    if (!lista.length) { g.innerHTML = '<p class="vazio">Ainda não há renders. Rode Actions &gt; Render Blender (grátis) ou peça ao OpenClaw.</p>'; return; }
+    g.innerHTML = lista.slice().reverse().map(r => `<figure>${r.base ? `<div class="par"><img src="${esc(r.base)}" alt="Vista do modelo 3D"><img src="${esc(r.render)}" alt="Render realista"></div>` : `<a href="${esc(r.render)}"><img src="${esc(r.render)}" alt="Render realista"></a>`}<figcaption>${esc(r.cena)} · ${esc(r.data)}${r.nota ? ' · ' + esc(r.nota) : ''}</figcaption></figure>`).join('');
   });
 }
 </script>

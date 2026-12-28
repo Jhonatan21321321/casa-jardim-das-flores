@@ -1,0 +1,44 @@
+# Render realista e fiel ao projeto com o Blender Cycles (grátis, roda na máquina do GitHub).
+# Actions > Render Blender > Run workflow.
+name: Render Blender
+on:
+  workflow_dispatch:
+    inputs:
+      cena:
+        description: 'cena'
+        default: fachada
+        type: choice
+        options: [fachada, casa-completa, planta-terreo, planta-superior]
+      amostras:
+        description: 'qualidade (amostras: 32 rápido, 64 bom, 128 ótimo e demorado)'
+        default: '48'
+permissions:
+  contents: write
+  pages: write
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      CENA: ${{ inputs.cena }}
+      AMOSTRAS: ${{ inputs.amostras }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: {node-version: 22}
+      - name: Exportar o modelo atual da casa
+        run: npm install --no-audit --no-fund && node tools/exportar_obj.mjs
+      - name: Instalar o Blender
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq blender && blender --version
+      - name: Renderizar
+        run: blender -b --factory-startup --python tools/blender_render.py -- --cena "$CENA" --amostras "$AMOSTRAS"
+      - name: Salvar na galeria
+        run: |
+          git config user.name "blender-bot"
+          git config user.email "blender-bot@users.noreply.github.com"
+          git add renders
+          git commit -m "Render Blender: $CENA ($AMOSTRAS amostras)" || { echo "nada novo"; exit 0; }
+          git pull --rebase -q && git push
+          # push feito pelo token do Actions não dispara o Pages sozinho: pede uma nova publicação
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Pages vai publicar no próximo push"
