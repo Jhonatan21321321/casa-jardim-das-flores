@@ -211,6 +211,50 @@ export function car(cx, z1, z2) {
   [[cx - .86, z1 + .75], [cx + .86, z1 + .75], [cx - .86, z2 - .8], [cx + .86, z2 - .8]].forEach(([x, z]) => { const w = new THREE.Mesh(new THREE.CylinderGeometry(.32, .32, .22, 18), M('#151515')); w.rotation.z = Math.PI / 2; w.position.set(x, .32, -z); w.castShadow = true; w.name = secao; cur.add(w); });
   B(cx - .7, z1 - .01, cx - .4, z1 + .01, .65, .78, '#fff8d0', 'x'); B(cx + .4, z1 - .01, cx + .7, z1 + .01, .65, .78, '#fff8d0', 'x');
 }
+// carro na direção do eixo x (frente para +x), de x1 a x2, centrado em cz
+export function carroX(x1, x2, cz, cor = '#9e2b25') {
+  const z1 = cz - .88, z2 = cz + .88;
+  B(x1, z1, x2, z2, .3, .92, M(cor, {roughness: .3, metalness: .4}), 'n');
+  B(x1 + 1.05, z1 + .1, x2 - 1.15, z2 - .1, .92, 1.42, M('#1d2730', {roughness: .1, metalness: .5}));
+  [[x1 + .8, z1 + .02], [x1 + .8, z2 - .02], [x2 - .75, z1 + .02], [x2 - .75, z2 - .02]].forEach(([x, z]) => { const w = new THREE.Mesh(new THREE.CylinderGeometry(.32, .32, .22, 18), M('#151515')); w.rotation.x = Math.PI / 2; w.position.set(x, .32, -z); w.castShadow = true; w.name = secao; cur.add(w); });
+  B(x2 - .01, z1 + .18, x2 + .01, z1 + .48, .65, .78, '#fff8d0', 'x'); B(x2 - .01, z2 - .48, x2 + .01, z2 - .18, .65, .78, '#fff8d0', 'x');
+  B(x1 - .01, z1 + .18, x1 + .01, z1 + .48, .65, .78, '#b3261e', 'x'); B(x1 - .01, z2 - .48, x1 + .01, z2 - .18, .65, .78, '#b3261e', 'x');
+}
+// árvore frutífera enxertada (porte baixo): 'limao', 'laranja', 'acerola', 'jabuticaba', 'mamao'
+export function arvoreFruta(x, z, tipo) {
+  const frutas = (cx, cy, cz, r, n, cor, tam) => {
+    for (let i = 0; i < n; i++) {
+      const th = rnd() * Math.PI * 2, ph = Math.acos(1 - rnd() * 1.4);   // mais frutas nas laterais e embaixo da copa
+      const d = r * .97;
+      sph(cx + Math.sin(ph) * Math.cos(th) * d, cz + Math.sin(ph) * Math.sin(th) * d, cy - Math.cos(ph) * d * .9, tam, cor);
+    }
+  };
+  cyl(x, z, .55, .004, .025, '#6b4a2e', 20);                                  // coroa de terra/cobertura
+  addSolid(x - .12, z - .12, x + .12, z + .12, 0, 1.6, true);
+  if (tipo === 'mamao') {
+    cyl(x, z, .08, 0, 2.5, '#9a8c6a', 10);
+    for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2; const m = sph(x + Math.cos(a) * .42, z + Math.sin(a) * .42, 2.55, .42, k % 2 ? '#4f8f3a' : '#5f9e45', .18); m.rotation.y = -a; }
+    for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; sph(x + Math.cos(a) * .13, z + Math.sin(a) * .13, 2.2 - (k % 2) * .12, .09, k % 3 ? '#7da13c' : '#e0a83a', 1.5); }
+    return;
+  }
+  if (tipo === 'jabuticaba') {
+    for (const [dx, dz] of [[-.08, -.06], [.09, -.04], [0, .1], [.12, .1]]) {
+      cyl(x + dx, z + dz, .045, 0, 1.35, '#8a7a68', 8);
+      for (let y = .35; y < 1.3; y += .09) sph(x + dx + (rnd() - .5) * .1, z + dz + (rnd() - .5) * .1, y, .035, '#24122b');   // frutas no tronco
+    }
+    sph(x, z, 1.75, .72, '#2f6a32', .85); frutas(x, 1.75, z, .72, 14, '#24122b', .035);
+    return;
+  }
+  const cfg = {
+    limao: {tronco: .85, r: .72, y: 1.55, folha: '#3f7d34', fruta: '#c9d84a', n: 22, tam: .045},
+    laranja: {tronco: .9, r: .85, y: 1.7, folha: '#3b7531', fruta: '#f08a1c', n: 24, tam: .06},
+    acerola: {tronco: .45, r: .55, y: 1.05, folha: '#4a8a3c', fruta: '#d0232a', n: 34, tam: .03},
+  }[tipo] || {tronco: .8, r: .7, y: 1.5, folha: '#3f7d34', fruta: '#d0232a', n: 15, tam: .04};
+  cyl(x, z, .06, 0, cfg.tronco + .3, '#6b4a2e', 8);
+  sph(x, z, cfg.y, cfg.r, cfg.folha, .9);
+  if (tipo === 'acerola') { sph(x + .28, z - .1, cfg.y + .3, .42, '#548f42'); frutas(x + .28, cfg.y + .3, z - .1, .42, 14, cfg.fruta, cfg.tam); }
+  frutas(x, cfg.y, z, cfg.r, cfg.n, cfg.fruta, cfg.tam);
+}
 export function luz(x, y, z, intensidade = .35, alcance = 7, cor = '#ffe8c4') {
   const l = new THREE.PointLight(cor, intensidade, alcance, 2); l.position.set(x, y, -z); cur.add(l); return l;
 }

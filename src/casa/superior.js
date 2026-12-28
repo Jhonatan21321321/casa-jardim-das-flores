@@ -70,10 +70,10 @@ export function construir(grupo) {
   secaoAtual('Varanda 1');
   rug(2.2, 5.6, 5.4, 8.2, b, '#cfc3ad');
   sofa(2.1, 6.0, 2.8, 6.75, 'w', b, '#e9e2d4'); sofa(2.1, 7.1, 2.8, 7.85, 'w', b, '#e9e2d4');
-  cyl(3.5, 6.95, .3, b, b + .42, LWOOD); plant(1.95, 5.4, b, .9); plant(5.7, 5.4, b, .8); plant(5.65, 8.55, b, 1.0);
+  cyl(3.5, 6.95, .3, b, b + .42, LWOOD);
   // ---- Hall / circulação
   secaoAtual('Hall / circulação');
-  plant(6.3, 7.3, b, .6);
+
   frame('z', 5.87, 14.4, 15.6, b + 1.2, b + 2.1, '#5f7fa0'); frame('z', 5.87, 9.0, 10.2, b + 1.2, b + 2.1, '#d6a24a');
   pendant(6.6, 10.5, b + 2.4, .13); pendant(6.6, 14.0, b + 2.4, .13); pendant(6.6, 17.5, b + 2.4, .13);
   // ---- Dormitório 1
@@ -105,7 +105,7 @@ export function construir(grupo) {
   B(2.1, 18.55, 2.55, 19.0, b, b + .5, WOOD, 'n'); B(4.65, 18.55, 5.1, 19.0, b, b + .5, WOOD, 'n');
   cyl(2.33, 18.78, .1, b + .5, b + .78, '#f3e8cf'); cyl(4.88, 18.78, .1, b + .5, b + .78, '#f3e8cf');
   B(2.8, 20.72, 4.4, 21.12, b, b + .45, '#7b6a58', 'n');
-  sofa(1.78, 21.5, 2.5, 22.25, 'w', b, '#c58a5a'); plant(2.85, 22.1, b, .7);
+  sofa(1.78, 21.5, 2.5, 22.25, 'w', b, '#c58a5a');
   B(5.3, 21.2, 5.88, 22.35, b, b + .8, WOOD, 'n'); B(5.85, 21.3, 5.88, 22.25, b + 1.3, b + 2.0, M('#0d0d0f', {roughness: .2}), 'x');
   // ---- Banheiro 2
   secaoAtual('Banheiro 2');
@@ -114,7 +114,7 @@ export function construir(grupo) {
   toilet(7.55, 23.32, 's', b);
   cyl(9.15, 22.6, .55, b, b + .55, WHITE, 28, 1.25, 1); cyl(9.15, 22.6, .45, b + .5, b + .56, '#bfe1ef', 28, 1.25, 1);
   addSolid(8.45, 22.05, 9.85, 23.15, b, b + .55, true);
-  plant(8.3, 21.7, b, .5);
+
   // ---- Lavanderia / banho pet
   secaoAtual('Lavanderia / banho pet');
   B(7.4, 19.3, 8.0, 19.92, b, b + .85, WHITE, 'n'); cyl(7.7, 19.29, .2, b + .3, b + .7, '#9fb3bf', 20);
@@ -129,6 +129,6 @@ export function construir(grupo) {
   sofa(6.0, 25.2, 8.4, 25.9, 'n', b, '#e9e2d4');
   table(6.7, 24.35, 7.7, 24.85, b, .38, LWOOD, LWOOD);
   sofa(8.8, 24.3, 9.55, 25.05, 'e', b, '#c58a5a');
-  plant(5.3, 25.65, b, .9); plant(9.6, 25.7, b, .8); plant(5.3, 23.85, b, .7); plant(1.95, 23.15, b, .7);
+
   [[3.8, b + 2.7, -10.4], [3.8, b + 2.7, -20.5], [6.6, b + 2.7, -13]].forEach(p => { const l = new THREE.PointLight('#ffe8c4', .3, 6, 2); l.position.set(...p); grupo.add(l); });
 }

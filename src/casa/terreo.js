@@ -94,10 +94,10 @@ export function construir(grupo) {
   secaoAtual('Garagem');
   car(3.3, 5.5, 9.9);
   B(1.9, 10.55, 4.6, 10.92, 0, 2.0, '#d8d2c6', 'n');
-  plant(7.45, 6.6, 0, 1.0);
+
   // ---- Hall coberto / entrada
   secaoAtual('Hall coberto / entrada');
-  B(8.4, 6.35, 9.75, 6.8, 0, .45, WOOD, 'n'); plant(9.55, 6.05, 0, .7);
+  B(8.4, 6.35, 9.75, 6.8, 0, .45, WOOD, 'n');
   B(6.3, 6.6, 7.0, 6.95, 0, .01, '#5b4b3a', 'x');
   B(5.98, 8.2, 6.32, 9.6, 0, .85, WOOD, 'n'); mirror('z', 5.99, 8.35, 9.45, 1.1, 2.0); sph(6.15, 8.5, .98, .1, '#d26a4a');
   // ---- Sala de estar
@@ -111,7 +111,7 @@ export function construir(grupo) {
   B(9.76, 13.0, 9.8, 14.85, 1.0, 2.05, M('#0d0d0f', {roughness: .2}), 'x');
   sofa(7.6, 16.1, 8.45, 16.9, 'n', 0, '#c58a5a');
   cyl(6.3, 16.4, .2, 0, .55, LWOOD); cyl(6.3, 16.4, .015, .55, 1.6, '#222', 6); cyl(6.3, 16.4, .2, 1.55, 1.8, '#f3e8cf');
-  plant(9.45, 11.3, 0, 1.1); plant(5.35, 11.35, 0, .9);
+
   pendant(8.5, 13.3, 4.8, .5, '#e9e4da');
   // ---- Sala de jantar
   secaoAtual('Sala de jantar');
@@ -119,7 +119,7 @@ export function construir(grupo) {
   table(7.0, 18.4, 8.0, 20.6, 0, .76, '#6e4b2e');
   [18.85, 19.5, 20.15].forEach(z => { chair(6.65, z, 'e', 0); chair(8.35, z, 'w', 0); });
   chair(7.5, 18.05, 'n', 0); chair(7.5, 20.95, 's', 0);
-  B(9.45, 18.2, 9.85, 20.8, 0, .8, '#3d3d40', 'n'); plant(9.65, 18.5, .8, .45);
+  B(9.45, 18.2, 9.85, 20.8, 0, .8, '#3d3d40', 'n');
   frame('z', 9.84, 18.6, 20.4, 1.4, 2.5, '#c9714a');
   [18.9, 19.5, 20.1].forEach(z => pendant(7.5, z, 2.2, .16));
   // ---- Cozinha
@@ -144,14 +144,14 @@ export function construir(grupo) {
   desk(1.85, 17.45, 3.45, 18.05, 0, [2.65, 17.9]); officeChair(2.65, 17.05, 0);
   B(1.8, 16.05, 2.15, 16.75, 0, 2.0, WOOD, 'n');
   for (let y = .4; y < 2; y += .4) B(1.82, 16.1, 2.17, 16.7, y, y + .25, '#c8b9a0', 'x');
-  plant(3.3, 16.25, 0, .7);
+
   // ---- Lavabo
   secaoAtual('Lavabo');
   toilet(2.2, 14.85, 'n', 0); sinkCab(2.9, 14.57, 3.8, 15.0, 0); mirror('x', 14.58, 3.0, 3.7, 1.15, 1.95);
   // ---- Home office 1
   secaoAtual('Home office 1');
   desk(2.2, 12.45, 3.8, 13.05, 0, [3.0, 12.6]); officeChair(3.0, 13.45, 0);
-  B(1.78, 13.8, 2.12, 14.42, 0, 1.8, WOOD, 'n'); plant(4.6, 12.75, 0, .8);
+  B(1.78, 13.8, 2.12, 14.42, 0, 1.8, WOOD, 'n');
   // ---- Depósito
   secaoAtual('Depósito');
   B(1.8, 11.05, 4.2, 11.45, 0, 2.0, '#9a9a9a', 'n');
@@ -166,7 +166,7 @@ export function construir(grupo) {
   table(6.0, 23.0, 6.9, 25.0, 0, .76, '#6e4b2e');
   [23.4, 24.0, 24.6].forEach(z => { chair(5.62, z, 'e', 0, '#3b3b3d'); chair(7.28, z, 'w', 0, '#3b3b3d'); });
   [23.6, 24.4].forEach(z => pendant(6.45, z, 2.4, .2, '#d6a24a'));
-  plant(5.3, 25.4, 0, .9);
+
   // pontos de luz
   secaoAtual('Pontos de luz');
   [[7.6, 2.9, -14], [7.5, 2.9, -19.5], [3.3, 2.9, -21], [7, 2.9, -24]].forEach(p => { const l = new THREE.PointLight('#ffe8c4', .35, 7, 2); l.position.set(...p); grupo.add(l); });

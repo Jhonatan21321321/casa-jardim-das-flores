@@ -10,4 +10,7 @@
 - O modelo do SketchUp é usado como fonte importada (`modelo/`), nunca editado à mão.
 - O realismo evolui aos poucos com o Gemini (texturas e renders), sem perder a fidelidade à planta.
 - No Lote 12 (à direita) não há construção: o terreno vizinho fica vazio.
-- Nos fundos aparece a Rua dos Girassóis Brancos (curva de raio 19 m) com portão no muro de trás para sair a pé.
+- Nos fundos aparece a Rua dos Girassóis Brancos (curva de raio 19 m) com portão de carro de 3 m junto ao muro do Lote 11.
+- Ao lado da área gourmet, nos fundos, há uma vaga para um carro, ligada ao portão de trás.
+- Na área descoberta perto da cozinha há um pomar pequeno de frutíferas enxertadas: limão, acerola, laranja, mamão e jabuticaba.
+- Não há vasos de planta dentro nem fora da casa.
