@@ -9,3 +9,5 @@
 - Deve continuar possível andar por toda a casa e subir a escada (o teste automático garante).
 - O modelo do SketchUp é usado como fonte importada (`modelo/`), nunca editado à mão.
 - O realismo evolui aos poucos com o Gemini (texturas e renders), sem perder a fidelidade à planta.
+- No Lote 12 (à direita) não há construção: o terreno vizinho fica vazio.
+- Nos fundos aparece a Rua dos Girassóis Brancos (curva de raio 19 m) com portão no muro de trás para sair a pé.
