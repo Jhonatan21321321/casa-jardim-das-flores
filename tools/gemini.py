@@ -2,12 +2,12 @@
 
 Variáveis de ambiente:
   GEMINI_API_KEY       chave da API (obrigatória)
-  GEMINI_IMAGE_MODEL   modelo de imagem (padrão: gemini-2.5-flash-image)
+  GEMINI_IMAGE_MODEL   modelo de imagem (padrão: gemini-3.1-flash-image)
 """
 import base64, json, os, sys, urllib.request, urllib.error
 from pathlib import Path
 
-MODELO = os.environ.get('GEMINI_IMAGE_MODEL', 'gemini-2.5-flash-image')
+MODELO = os.environ.get('GEMINI_IMAGE_MODEL', 'gemini-3.1-flash-image')
 URL = 'https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent'
 
 

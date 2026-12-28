@@ -1,5 +1,6 @@
 # Gera renders realistas ou texturas com o Gemini e faz commit na main.
 # Precisa do segredo GEMINI_API_KEY em Settings > Secrets and variables > Actions.
+# Opcional: variável GEMINI_IMAGE_MODEL (padrão gemini-3.1-flash-image).
 name: Gemini (renders e texturas)
 on:
   workflow_dispatch:
@@ -20,21 +21,21 @@ on:
         default: ''
 permissions:
   contents: write
-  actions: write
+  pages: write
 jobs:
   gerar:
     runs-on: ubuntu-latest
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      GEMINI_IMAGE_MODEL: ${{ vars.GEMINI_IMAGE_MODEL || 'gemini-2.5-flash-image' }}
+      GEMINI_IMAGE_MODEL: ${{ vars.GEMINI_IMAGE_MODEL || 'gemini-3.1-flash-image' }}
       CENA: ${{ inputs.cena }}
       PEDIDO: ${{ inputs.pedido }}
       LISTA: ${{ inputs.texturas }}
       TIPO: ${{ inputs.tipo }}
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with: {python-version: '3.12'}
       - run: pip install playwright pillow && python -m playwright install --with-deps chromium
       - if: inputs.tipo == 'render'
@@ -47,4 +48,5 @@ jobs:
           git add renders texturas
           git commit -m "Gemini: $TIPO $CENA $PEDIDO" || { echo "nada novo"; exit 0; }
           git push
-          gh workflow run site.yml --ref main   # republica o site com o resultado
+          # push feito pelo token do Actions não dispara o Pages sozinho: pede uma nova publicação
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Pages vai publicar no próximo push"
