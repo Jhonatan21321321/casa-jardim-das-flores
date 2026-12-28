@@ -75,10 +75,46 @@ export function wall(ax, c, a, b, y0, y1, ops = [], ext = null, fl = 'G') {
     const sill = o.sill || 0, head = o.h || 2.1;
     if (sill > 0) seg(o.s, o.e, y0, y0 + sill);
     seg(o.s, o.e, y0 + head, y1);
-    if (o.w) seg(o.s, o.e, y0 + sill, y0 + head, MAT.vidro, 'sx');
+    if (o.w) {
+      seg(o.s, o.e, y0 + sill, y0 + head, MAT.vidro, 'sx');
+    } else {
+      // É vão de porta (D): batentes de madeira escura (#5a3a22) nos dois lados e em cima (7 cm largura) e folha (#8f6540) aberta a 90°
+      const doorW = o.e - o.s;
+      const batenteMat = M('#5a3a22');
+      const folhaMat = M('#8f6540');
+      const halfT = T / 2;
+      const bw = 0.07; // 7 cm largura
+
+      if (ax === 'x') {
+        box(o.s, c - halfT, o.s + bw, c + halfT, y0, y0 + head, batenteMat, 'x');
+        box(o.e - bw, c - halfT, o.e, c + halfT, y0, y0 + head, batenteMat, 'x');
+        box(o.s, c - halfT, o.e, c + halfT, y0 + head - bw, y0 + head, batenteMat, 'x');
+        // Folha de porta aberta a 90° (não sólida)
+        box(o.s, c, o.s + 0.04, c + doorW, y0, y0 + head - 0.02, folhaMat, 'x');
+      } else {
+        box(c - halfT, o.s, c + halfT, o.s + bw, y0, y0 + head, batenteMat, 'x');
+        box(c - halfT, o.e - bw, c + halfT, o.e, y0, y0 + head, batenteMat, 'x');
+        box(c - halfT, o.s, c + halfT, o.e, y0 + head - bw, y0 + head, batenteMat, 'x');
+        box(c, o.s, c + doorW, o.s + 0.04, y0, y0 + head - 0.02, folhaMat, 'x');
+      }
+    }
     p = o.e;
   });
   seg(p, b, y0, y1);
+
+  // Rodapé cinza-escuro (#6b6660), 10 cm de altura, nas duas faces de todas as paredes internas (!ext)
+  if (!ext && (y1 - y0) > 0.5) {
+    const rH = 0.10;
+    const rCol = '#6b6660';
+    const offset = T / 2 + 0.001;
+    if (ax === 'x') {
+      box(a, c - offset, b, c - offset + 0.002, y0, y0 + rH, rCol, 'x');
+      box(a, c + offset - 0.002, b, c + offset, y0, y0 + rH, rCol, 'x');
+    } else {
+      box(c - offset, a, c - offset + 0.002, b, y0, y0 + rH, rCol, 'x');
+      box(c + offset - 0.002, a, c + offset, b, y0, y0 + rH, rCol, 'x');
+    }
+  }
 }
 export const D = (s, e, h = 2.1) => ({s, e, h});
 export const W = (s, e, sill, h) => ({s, e, sill, h, w: true});

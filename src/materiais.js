@@ -5,7 +5,7 @@ import * as THREE from 'three';
 
 const temDOM = typeof document !== 'undefined';
 export const CORES = {
-  WALL: '#f3f1ec', EXT: '#cdbfac', CREAM: '#eee6d8', CREAM2: '#f6f1e8',
+  WALL: '#ece6dc', EXT: '#cdbfac', CREAM: '#d5cdc2', CREAM2: '#e4dcd2',
   WOOD: '#8f6540', LWOOD: '#c9a77d', DARK: '#2b2b2d', WHITE: '#f6f6f4',
 };
 
