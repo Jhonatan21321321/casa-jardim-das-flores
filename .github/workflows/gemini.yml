@@ -1,0 +1,50 @@
+# Gera renders realistas ou texturas com o Gemini e faz commit na main.
+# Precisa do segredo GEMINI_API_KEY em Settings > Secrets and variables > Actions.
+name: Gemini (renders e texturas)
+on:
+  workflow_dispatch:
+    inputs:
+      tipo:
+        description: 'render ou texturas'
+        default: render
+        type: choice
+        options: [render, texturas]
+      cena:
+        description: 'cena do render (fachada, casa-completa, planta-terreo, planta-superior)'
+        default: fachada
+      pedido:
+        description: 'ajustes extras em português (opcional)'
+        default: ''
+      texturas:
+        description: 'texturas a gerar, separadas por espaço (vazio = todas)'
+        default: ''
+permissions:
+  contents: write
+  actions: write
+jobs:
+  gerar:
+    runs-on: ubuntu-latest
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_IMAGE_MODEL: ${{ vars.GEMINI_IMAGE_MODEL || 'gemini-2.5-flash-image' }}
+      CENA: ${{ inputs.cena }}
+      PEDIDO: ${{ inputs.pedido }}
+      LISTA: ${{ inputs.texturas }}
+      TIPO: ${{ inputs.tipo }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install playwright pillow && python -m playwright install --with-deps chromium
+      - if: inputs.tipo == 'render'
+        run: python tools/gemini_render.py --cena "$CENA" --pedido "$PEDIDO"
+      - if: inputs.tipo == 'texturas'
+        run: python tools/gemini_texturas.py $LISTA --pedido "$PEDIDO"
+      - run: |
+          git config user.name "gemini-bot"
+          git config user.email "gemini-bot@users.noreply.github.com"
+          git add renders texturas
+          git commit -m "Gemini: $TIPO $CENA $PEDIDO" || { echo "nada novo"; exit 0; }
+          git push
+          gh workflow run site.yml --ref main   # republica o site com o resultado

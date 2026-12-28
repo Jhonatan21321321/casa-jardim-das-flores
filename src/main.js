@@ -1,0 +1,248 @@
+// Visualizador: cenas (Casa completa, Planta térreo, Planta superior, Fachada), passeio em 1ª pessoa,
+// modelo interno ou modelo exportado do SketchUp, minimapa e captura de foto.
+import * as THREE from 'three';
+import {U, LOTE, AMBIENTES, ZONAS, CENAS} from './config.js';
+import {tQueda} from './materiais.js';
+import {construirCasa} from './casa/index.js';
+import {FisicaCaixas, FisicaMalha, mover, OLHOS} from './fisica.js';
+import {lerConfig, carregarUrl, carregarArquivos} from './modelo-importado.js';
+
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const semUI = params.get('ui') === '0';
+if (semUI) document.body.classList.add('sem-ui');
+
+// ---------- renderer / cena
+const canvas = $('c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias: true, preserveDrawingBuffer: true});
+renderer.useLegacyLights = true;
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+const plano = new THREE.Plane(new THREE.Vector3(0, -1, 0), 100);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#bcd7ea');
+scene.fog = new THREE.Fog('#bcd7ea', 70, 180);
+const camera = new THREE.PerspectiveCamera(60, 1, 0.05, 400);
+camera.rotation.order = 'YXZ';
+scene.add(new THREE.HemisphereLight('#eef5ff', '#8b7b66', 0.75));
+scene.add(new THREE.AmbientLight('#ffffff', 0.28));
+const sun = new THREE.DirectionalLight('#fff4e2', 1.0);
+sun.position.set(-14, 32, 12); sun.target.position.set(5, 0, -15);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, {left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 90});
+sun.shadow.bias = -0.0005;
+scene.add(sun, sun.target);
+
+// ---------- casa (modelo interno)
+const {grupos, solids, mapWalls} = construirCasa();
+const interno = new THREE.Group(); interno.name = 'Modelo interno';
+Object.values(grupos).forEach(g => interno.add(g));
+scene.add(interno);
+const fisInterna = new FisicaCaixas(solids);
+let fis = fisInterna, importado = null;
+
+// rótulos dos ambientes
+const labels = [];
+function label(txt, x, z, y, fl) {
+  const cv = document.createElement('canvas'), g = cv.getContext('2d'), fonte = '600 44px Inter, system-ui, sans-serif';
+  g.font = fonte; const w = Math.ceil(g.measureText(txt).width) + 44; cv.width = w; cv.height = 72;
+  g.font = fonte; g.fillStyle = 'rgba(20,24,28,.78)'; g.beginPath(); g.roundRect ? g.roundRect(0, 0, w, 72, 20) : g.rect(0, 0, w, 72); g.fill();
+  g.fillStyle = '#f3f1ec'; g.textBaseline = 'middle'; g.fillText(txt, 22, 38);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({map: t, transparent: true}));
+  s.scale.set(w / 72 * .32, .32, 1); s.position.set(x, y, -z); s.renderOrder = 5; s.userData.fl = fl; scene.add(s); labels.push(s);
+}
+AMBIENTES.forEach(([n, x, z, f]) => { if (x !== null) label(n, x, z, (f === 'G' ? 0 : U) + 1.7, f); });
+
+// ---------- estado
+const P = {x: 7.0, z: -2.5, pe: 0, vy: 0};
+let yaw = 0, pitch = 0, modo = 'orbita', cena = 'casa-completa', labOn = true;
+const orb = {th: .55, ph: .62, r: 38, alvo: new THREE.Vector3(5, 2, -15)};
+
+const touch = matchMedia('(pointer:coarse)').matches;
+const start = $('start'), joy = $('joy'), knob = joy.querySelector('i');
+
+function atualizarRotulos() {
+  const filtro = modo === 'passear' ? null : (cena === 'planta-terreo' ? 'G' : cena === 'planta-superior' ? 'U' : 'nenhum');
+  labels.forEach(l => l.visible = labOn && (filtro === null || l.userData.fl === filtro));
+}
+function definirCena(id) {
+  const c = CENAS[id]; if (!c) return;
+  cena = id; modo = 'orbita';
+  orb.th = c.th; orb.ph = c.ph; orb.r = c.r; orb.alvo.set(c.alvo[0], c.alvo[1], -c.alvo[2]);
+  plano.constant = c.corte ?? 100; renderer.clippingPlanes = c.corte ? [plano] : [];
+  if (document.pointerLockElement) document.exitPointerLock();
+  start.style.display = 'none'; joy.style.display = 'none'; $('cross').style.display = 'none';
+  document.querySelectorAll('[data-cena]').forEach(b => b.classList.toggle('on', b.dataset.cena === id));
+  $('bWalk').classList.remove('on'); atualizarRotulos();
+}
+function passear() {
+  modo = 'passear'; renderer.clippingPlanes = [];
+  document.querySelectorAll('[data-cena]').forEach(b => b.classList.remove('on'));
+  $('bWalk').classList.add('on'); $('cross').style.display = '';
+  joy.style.display = touch ? 'block' : 'none';
+  if (!semUI) start.style.display = 'grid';
+  atualizarRotulos();
+}
+window.__definirCena = definirCena;  // usado por tools/capturar.py
+
+// ---------- HUD
+const hud = $('cenas');
+Object.entries(CENAS).forEach(([id, c]) => {
+  const b = document.createElement('button'); b.textContent = c.nome; b.dataset.cena = id; b.onclick = () => definirCena(id); hud.appendChild(b);
+});
+$('bWalk').onclick = passear;
+$('bLab').onclick = () => { labOn = !labOn; $('bLab').classList.toggle('on', labOn); atualizarRotulos(); };
+$('bFoto').onclick = () => {
+  renderer.render(scene, camera);
+  const a = document.createElement('a'); a.href = canvas.toDataURL('image/png'); a.download = `casa-${modo === 'passear' ? 'passeio' : cena}.png`; a.click();
+};
+const sel = $('go');
+AMBIENTES.forEach(([n, , , f, sx], i) => { if (sx === null) return; const o = document.createElement('option'); o.value = i; o.textContent = (f === 'G' ? 'Térreo · ' : 'Superior · ') + n; sel.appendChild(o); });
+sel.onchange = () => {
+  const r = AMBIENTES[+sel.value]; if (!r) return;
+  P.x = r[4]; P.z = r[5]; P.pe = fis.chao(P.x, P.z, (r[3] === 'G' ? 0 : U) + .1); P.vy = 0; yaw = 0; pitch = 0;
+  sel.value = ''; sel.blur(); passear(); if (touch) start.style.display = 'none';
+};
+
+// fonte do modelo: interno x SketchUp
+const selModelo = $('modelo'), aviso = $('aviso');
+function mostrarAviso(t, ms = 4000) { aviso.textContent = t; aviso.style.display = 'block'; clearTimeout(mostrarAviso.t); if (ms) mostrarAviso.t = setTimeout(() => aviso.style.display = 'none', ms); }
+function usarModelo(qual) {
+  const skp = qual === 'skp' && importado;
+  interno.visible = !skp; if (importado) importado.visible = !!skp;
+  fis = skp ? new FisicaMalha(importado) : fisInterna;
+  selModelo.value = skp ? 'skp' : 'interno';
+}
+let cfgModelo = null;
+async function carregarSkp() {
+  cfgModelo = cfgModelo || await lerConfig();
+  if (!cfgModelo || !cfgModelo.arquivo) { mostrarAviso('Nenhum modelo do SketchUp em modelo/config.json. Arraste um .dae ou .glb para a página.'); usarModelo('interno'); return; }
+  mostrarAviso('Carregando o modelo do SketchUp…', 0);
+  try {
+    if (importado) scene.remove(importado);
+    importado = await carregarUrl('modelo/' + cfgModelo.arquivo, cfgModelo, p => mostrarAviso(`Carregando o modelo do SketchUp… ${Math.round(p * 100)}%`, 0));
+    scene.add(importado); usarModelo('skp'); mostrarAviso('Modelo do SketchUp carregado.');
+  } catch (e) { console.error(e); mostrarAviso('Não consegui abrir o modelo do SketchUp: ' + e.message, 8000); usarModelo('interno'); }
+}
+selModelo.onchange = () => { if (selModelo.value === 'skp') { importado ? usarModelo('skp') : carregarSkp(); } else usarModelo('interno'); };
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', async e => {
+  e.preventDefault(); if (!e.dataTransfer.files.length) return;
+  mostrarAviso('Abrindo arquivo…', 0);
+  try {
+    if (importado) scene.remove(importado);
+    importado = await carregarArquivos(e.dataTransfer.files, cfgModelo || {}); scene.add(importado); usarModelo('skp');
+    mostrarAviso('Modelo aberto (só neste navegador; para publicar, salve em modelo/).', 6000);
+  } catch (err) { mostrarAviso(err.message, 8000); }
+});
+
+// ---------- controles
+const keys = {};
+addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'KeyL') $('bLab').click(); });
+addEventListener('keyup', e => { keys[e.code] = false; });
+start.addEventListener('click', () => {
+  start.style.display = 'none';
+  if (!touch && modo === 'passear') { try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
+});
+document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && modo === 'passear' && !touch && !semUI) start.style.display = 'grid'; });
+document.addEventListener('mousemove', e => {
+  if (document.pointerLockElement === canvas) { yaw -= e.movementX * .0023; pitch = Math.max(-1.45, Math.min(1.45, pitch - e.movementY * .0023)); }
+});
+let drag = null, joyId = null, joyV = [0, 0], pinch = null;
+const pts = new Map();
+function moveJoy(e) { const r = joy.getBoundingClientRect(), cx = r.left + 60, cy = r.top + 60; let dx = e.clientX - cx, dy = e.clientY - cy; const l = Math.hypot(dx, dy); if (l > 50) { dx *= 50 / l; dy *= 50 / l; } joyV = [dx / 50, dy / 50]; knob.style.transform = `translate(${dx}px,${dy}px)`; }
+canvas.addEventListener('pointerdown', e => {
+  pts.set(e.pointerId, [e.clientX, e.clientY]);
+  if (document.pointerLockElement === canvas) return;
+  const jr = joy.getBoundingClientRect();
+  if (modo === 'passear' && touch && e.clientX < jr.right + 40 && e.clientY > jr.top - 40) { joyId = e.pointerId; moveJoy(e); return; }
+  drag = {id: e.pointerId, x: e.clientX, y: e.clientY, b: e.button}; canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove', e => {
+  if (pts.has(e.pointerId)) pts.set(e.pointerId, [e.clientX, e.clientY]);
+  if (e.pointerId === joyId) { moveJoy(e); return; }
+  if (modo === 'orbita' && pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) orb.r = Math.max(6, Math.min(90, orb.r * pinch / d)); pinch = d; return; }
+  if (!drag || drag.id !== e.pointerId) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+  if (modo === 'passear') { yaw -= dx * .005; pitch = Math.max(-1.45, Math.min(1.45, pitch - dy * .005)); }
+  else if (drag.b === 2 || e.shiftKey) { // arrastar com botão direito/shift: mover o alvo
+    const k = orb.r * .0016, c = Math.cos(orb.th), s = Math.sin(orb.th);
+    orb.alvo.x += (-dx * c - dy * s) * k; orb.alvo.z += (dx * s - dy * c) * k;
+  } else { orb.th -= dx * .006; orb.ph = Math.max(.05, Math.min(1.553, orb.ph - dy * .006)); }
+});
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+const solta = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (e.pointerId === joyId) { joyId = null; joyV = [0, 0]; knob.style.transform = ''; } if (drag && drag.id === e.pointerId) drag = null; };
+canvas.addEventListener('pointerup', solta); canvas.addEventListener('pointercancel', solta);
+canvas.addEventListener('wheel', e => { if (modo === 'orbita') { orb.r = Math.max(6, Math.min(90, orb.r * (1 + e.deltaY * .001))); e.preventDefault(); } }, {passive: false});
+
+// ---------- minimapa e "onde estou"
+const map = $('map'), mg = map.getContext('2d'), SC = 7.2, OX = 12, OY = 240;
+const mx = x => OX + x * SC, mz = z => OY - (z + 2.6) * SC;
+function drawMap(fl) {
+  mg.clearRect(0, 0, map.width, map.height);
+  mg.fillStyle = 'rgba(255,255,255,.08)'; mg.beginPath();
+  LOTE.forEach(([x, z], i) => i ? mg.lineTo(mx(x), mz(z)) : mg.moveTo(mx(x), mz(z))); mg.closePath(); mg.fill();
+  mg.lineWidth = 2;
+  mapWalls.filter(w => w.fl === fl).forEach(w => {
+    let p = w.a; const segs = []; w.ops.slice().sort((a, b) => a.s - b.s).forEach(o => { segs.push([p, o.s]); if (o.w) segs.push([o.s, o.e, 1]); p = o.e; }); segs.push([p, w.b]);
+    segs.forEach(([a, b, g]) => { mg.strokeStyle = g ? '#7fc4e6' : '#e8e4dc'; mg.beginPath(); if (w.ax === 'x') { mg.moveTo(mx(a), mz(w.c)); mg.lineTo(mx(b), mz(w.c)); } else { mg.moveTo(mx(w.c), mz(a)); mg.lineTo(mx(w.c), mz(b)); } mg.stroke(); });
+  });
+  mg.fillStyle = 'rgba(224,164,88,.35)'; mg.fillRect(mx(7.17), mz(10.79), (9.9 - 7.17) * SC, (10.79 - 7.1) * SC);
+  if (modo !== 'passear') return;
+  mg.save(); mg.translate(mx(P.x), mz(P.z)); mg.rotate(-yaw); mg.fillStyle = '#e0a458';
+  mg.beginPath(); mg.moveTo(0, -8); mg.lineTo(5, 5); mg.lineTo(-5, 5); mg.closePath(); mg.fill(); mg.restore();
+}
+let ultimo = '';
+function ondeEstou(fl) {
+  let s;
+  if (modo === 'passear') {
+    const z = ZONAS.find(q => q[0] === fl && P.x >= q[2] && P.x <= q[4] && P.z >= q[3] && P.z <= q[5]);
+    s = (fl === 'G' ? 'Térreo' : 'Pavimento superior') + ' · <b>' + (z ? z[1] : 'Área externa') + '</b>';
+  } else s = '<b>' + CENAS[cena].nome + '</b> · arraste para girar, role para aproximar';
+  if (s !== ultimo) { $('where').innerHTML = s; ultimo = s; }
+}
+
+// ---------- laço principal
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+let camY = P.pe + OLHOS, quadros = 0;
+const clock = new THREE.Clock();
+function passo(dt) {
+  if (tQueda) tQueda.offset.x -= dt * 1.4;
+  if (modo === 'passear') {
+    let f = 0, s = 0;
+    if (keys.KeyW || keys.ArrowUp) f += 1; if (keys.KeyS || keys.ArrowDown) f -= 1;
+    if (keys.KeyD || keys.ArrowRight) s += 1; if (keys.KeyA || keys.ArrowLeft) s -= 1;
+    f -= joyV[1]; s += joyV[0];
+    const l = Math.hypot(f, s); if (l > 1) { f /= l; s /= l; }
+    const sp = (keys.ShiftLeft || keys.ShiftRight ? 4.4 : 2.2) * dt;
+    mover(P, (-Math.sin(yaw) * f + Math.cos(yaw) * s) * sp, (Math.cos(yaw) * f + Math.sin(yaw) * s) * sp, dt, fis);
+    camY += (P.pe + OLHOS - camY) * Math.min(1, dt * 14);
+    camera.position.set(P.x, camY, -P.z); camera.rotation.set(pitch, yaw, 0);
+    if (camera.fov !== 70) { camera.fov = 70; camera.updateProjectionMatrix(); }
+  } else {
+    const a = orb.alvo;
+    camera.position.set(a.x + orb.r * Math.sin(orb.th) * Math.cos(orb.ph), a.y + orb.r * Math.sin(orb.ph), a.z + orb.r * Math.cos(orb.th) * Math.cos(orb.ph));
+    camera.up.set(0, 1, 0); if (orb.ph > 1.5) camera.up.set(-Math.sin(orb.th), 0, -Math.cos(orb.th));
+    camera.lookAt(a);
+    if (camera.fov !== 50) { camera.fov = 50; camera.updateProjectionMatrix(); }
+  }
+  const fl = (modo === 'passear' ? P.pe > 2 : cena === 'planta-superior') ? 'U' : 'G';
+  if (!semUI) { drawMap(fl); ondeEstou(fl); }
+}
+function loop() {
+  const dt = Math.min(clock.getDelta(), .05); passo(dt); renderer.render(scene, camera);
+  if (++quadros === 3) window.__pronto = true;
+  requestAnimationFrame(loop);
+}
+
+// ---------- início
+$('load').remove();
+definirCena(CENAS[params.get('cena')] ? params.get('cena') : 'casa-completa');
+if (params.get('cena') === 'passear') passear();
+if (params.get('modelo') === 'skp') carregarSkp();
+if (touch) start.querySelector('.go').textContent = 'Toque para entrar';
+loop();

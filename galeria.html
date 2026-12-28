@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Renders realistas · Casa Jardim das Flores</title>
+<style>
+:root{--bg:#14181c;--ink:#f3f1ec;--acc:#e0a458;--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+header{padding:22px 20px 8px;max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{font-size:34px;line-height:1.05;margin:0}
+a{color:var(--acc)}
+main{max-width:1240px;margin:auto;padding:12px 20px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:18px}
+figure{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#1b2026}
+figure .par{display:grid;grid-template-columns:1fr 1fr}
+img{width:100%;display:block;aspect-ratio:16/10;object-fit:cover}
+figcaption{padding:10px 12px;font-size:14px;opacity:.9}
+.vazio{grid-column:1/-1;opacity:.8}
+</style>
+</head>
+<body>
+<header><h1>Renders realistas</h1><a href="./">← Voltar para o modelo 3D</a></header>
+<main id="g"><p class="vazio">Carregando…</p></main>
+<script>
+{
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  fetch('renders/index.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : []).catch(() => []).then(lista => {
+    const g = document.getElementById('g');
+    if (!lista.length) { g.innerHTML = '<p class="vazio">Ainda não há renders. Peça ao OpenClaw: “gere um render realista da fachada com o Gemini”.</p>'; return; }
+    g.innerHTML = lista.slice().reverse().map(r => `<figure><div class="par"><img src="${esc(r.base)}" alt="Vista do modelo 3D"><img src="${esc(r.render)}" alt="Render realista"></div><figcaption>${esc(r.cena)} · ${esc(r.data)}${r.nota ? ' · ' + esc(r.nota) : ''}</figcaption></figure>`).join('');
+  });
+}
+</script>
+</body>
+</html>

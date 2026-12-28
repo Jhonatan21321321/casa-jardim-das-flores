@@ -1,0 +1,7 @@
+{
+  "arquivo": "casa.dae",
+  "deslocamento": [0, 0, 0],
+  "rotacao": 0,
+  "escala": 1,
+  "nota": "Troque casa.dae pelo arquivo exportado do SketchUp (Arquivo > Exportar > Modelo 3D > .dae ou .glb). deslocamento = [x, y, z] em metros nas coordenadas da planta, para alinhar com o modelo interno."
+}

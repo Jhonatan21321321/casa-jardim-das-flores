@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Casa Jardim das Flores em 3D</title>
+<meta name="description" content="Modelo 3D interativo da casa: cenas Casa completa, Planta térreo, Planta superior e Fachada, com passeio em primeira pessoa e modelo do SketchUp.">
+<style>
+:root{--bg:#14181c;--ink:#f3f1ec;--acc:#e0a458;--panel:rgba(20,24,28,.82)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#c{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+#hud{position:fixed;top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none;z-index:11}
+#hud>*,#cenas>*{pointer-events:auto}
+#cenas{display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+#hud h1{font-size:16px;margin:0 6px 0 0;font-weight:700;background:var(--panel);padding:9px 12px;border-radius:10px}
+button,select,a.btn{font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid rgba(255,255,255,.18);border-radius:10px;min-height:40px;padding:0 12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button:focus-visible,select:focus-visible,a.btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.on{background:var(--acc);color:#1b1b1b;border-color:var(--acc)}
+#where{position:fixed;left:10px;bottom:10px;background:var(--panel);padding:8px 12px;border-radius:10px;z-index:5;font-size:14px}
+#where b{color:var(--acc)}
+#map{position:fixed;right:10px;bottom:10px;background:var(--panel);border-radius:10px;z-index:5}
+#cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;opacity:.7;z-index:4;pointer-events:none}
+#start{position:fixed;inset:0;display:none;place-items:center;background:rgba(10,12,14,.55);z-index:10;cursor:pointer}
+#start div{background:var(--panel);padding:22px 26px;border-radius:14px;max-width:440px;text-align:center}
+#start h2{margin:0 0 8px;font-size:24px}
+#start p{margin:6px 0;font-size:14px;opacity:.9}
+#start .go{display:inline-block;margin-top:12px;background:var(--acc);color:#1b1b1b;padding:10px 18px;border-radius:10px;font-weight:700}
+#joy{position:fixed;left:24px;bottom:70px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);z-index:6;display:none}
+#joy i{position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.4)}
+#load{position:fixed;inset:0;display:grid;place-items:center;z-index:20;background:var(--bg);font-size:16px}
+#aviso{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:var(--panel);padding:8px 14px;border-radius:10px;z-index:12;display:none;max-width:90vw}
+body.sem-ui #hud,body.sem-ui #where,body.sem-ui #map,body.sem-ui #cross,body.sem-ui #joy,body.sem-ui #start,body.sem-ui #aviso{display:none!important}
+@media(max-width:600px){#hud h1{display:none}#map{transform:scale(.8);transform-origin:right bottom}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="load">Carregando o modelo 3D…</div>
+<canvas id="c"></canvas>
+<div id="hud">
+  <h1>Casa · Jardim das Flores</h1>
+  <div id="cenas"></div>
+  <button id="bWalk">Passear</button>
+  <select id="go" aria-label="Ir para um cômodo"><option value="">Ir para…</option></select>
+  <select id="modelo" aria-label="Modelo"><option value="interno">Modelo interno</option><option value="skp">Modelo do SketchUp</option></select>
+  <button id="bLab" class="on">Nomes</button>
+  <button id="bFoto">Foto</button>
+  <a class="btn" href="galeria.html">Renders realistas</a>
+</div>
+<div id="aviso"></div>
+<div id="cross" style="display:none"></div>
+<div id="where">Casa completa</div>
+<canvas id="map" width="120" height="250"></canvas>
+<div id="joy"><i></i></div>
+<div id="start"><div>
+  <h2>Passeio pela casa</h2>
+  <p><b>W A S D</b> ou setas para andar · <b>Shift</b> para correr · mouse para olhar</p>
+  <p>Suba pela escada do hall ou use “Ir para…”. <b>Esc</b> pausa.</p>
+  <p>No celular: joystick à esquerda, arraste para olhar.</p>
+  <span class="go">Clique para entrar</span>
+</div></div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

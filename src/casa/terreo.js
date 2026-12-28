@@ -1,0 +1,146 @@
+// Pavimento térreo: paredes, fachada com as duas colunas, escada em U e mobiliário.
+import * as THREE from 'three';
+import {U, LOTE} from '../config.js';
+import {M, MAT, CORES} from '../materiais.js';
+import {secaoAtual, addSolid, box, B, cyl, sph, floorRect, vPlane, wall, D, W, rail, ironRail, sofa, bed, table, chair, stool, plant, wardrobe, desk, officeChair,
+  toilet, sinkCab, mirror, shower, rug, pendant, frame, tree, cypress, flowers, car, luz, WALL, WOOD, LWOOD, DARK, WHITE} from '../construtores.js';
+
+export function construir(grupo) {
+  const H = U; // paredes do térreo até a laje
+  // pisos internos
+  secaoAtual('Pisos internos');
+  [[1.7, 11, 9.9, 22.3], [5.9, 7.0, 9.9, 11], [4.95, 22.3, 9.9, 25.8], [1.7, 22.3, 4.95, 23.4], [5.9, 4.6, 9.9, 7.0]].forEach(r => floorRect(...r, .008, MAT.piso));
+  // paredes do térreo
+  secaoAtual('Paredes do térreo');
+  wall('z', 1.7, 11.0, 23.4, 0, H, [W(11.3, 12.1, 1.3, 2.1), W(13.1, 13.7, .6, 2.1), W(14.85, 15.65, 1.3, 2.1), W(16.8, 17.4, .6, 2.1), W(18.4, 19.2, 1.3, 2.1), W(20.6, 22.2, 1.1, 1.6)], '-x');
+  wall('x', 11.0, 1.7, 5.9, 0, H, [], '-z');
+  wall('x', 11.0, 0.08, 1.62, 0, 2.3, [D(.4, 1.3)], '-z');
+  wall('z', 5.9, 7.0, 11.0, 0, H, [D(10.05, 10.95)], '-x');
+  wall('z', 4.95, 11.0, 19.45, 0, H, [D(11.15, 11.95), D(13.6, 14.4), D(14.6, 15.9), D(16.2, 17.0)]);
+  wall('x', 12.4, 1.7, 4.95, 0, H); wall('x', 14.5, 1.7, 4.95, 0, H); wall('x', 15.95, 1.7, 4.95, 0, H);
+  wall('x', 18.15, 1.7, 4.95, 0, H); wall('x', 19.45, 1.7, 4.95, 0, H, [D(2.6, 3.4)]);
+  wall('z', 3.9, 14.5, 15.95, 0, H, [D(15.05, 15.8)]);
+  wall('x', 23.4, 1.7, 4.95, 0, H, [W(2.5, 4.0, 1.1, 2.1)], '+z');
+  wall('z', 4.95, 22.3, 25.8, 0, H, [D(23.6, 25.6, 2.2)], '-x');
+  wall('x', 22.3, 4.95, 9.9, 0, H, [D(5.4, 9.4, 2.6)]);
+  box(7.4, 22.3 - .03, 9.4, 22.3 + .03, 0, 2.6, MAT.vidro, 'sx'); B(7.4, 22.26, 9.4, 22.34, 2.55, 2.6, '#333', 'x');
+  wall('z', 9.9, 7.0, 25.8, 0, H, [], '+x');
+  wall('x', 7.0, 5.9, 9.9, 0, H, [D(6.1, 7.1, 2.6)], '-z');
+  // revestimento de pedra na fachada
+  secaoAtual('Revestimento de pedra na fachada');
+  vPlane('x', 6.918, 7.18, 9.83, 0, 3.75, MAT.pedra, 1.6, 1.6); vPlane('x', 6.918, 5.98, 7.18, 2.68, 3.75, MAT.pedra, 1.6, 1.6);
+  // porta pivotante de madeira (aberta) + batente
+  secaoAtual('Porta pivotante de madeira + batente');
+  B(6.02, 6.86, 6.1, 6.93, 0, 2.68, '#4e3220', 'x'); B(7.1, 6.86, 7.18, 6.93, 0, 2.68, '#4e3220', 'x'); B(6.02, 6.86, 7.18, 6.93, 2.6, 2.68, '#4e3220', 'x');
+  B(6.12, 7.1, 6.18, 8.05, 0, 2.6, '#6b3f24', 'n');
+  for (let z = 7.16; z < 8.0; z += .09) { B(6.105, z, 6.12, z + .015, .02, 2.58, '#4e2e1a', 'x'); B(6.18, z, 6.195, z + .015, .02, 2.58, '#4e2e1a', 'x'); }
+  B(6.2, 7.85, 6.23, 7.89, .55, 2.05, '#a9afb3', 'x');
+  // duas colunas (pilares) do pórtico - térreo
+  secaoAtual('Duas colunas do pórtico - térreo');
+  [[5.72, 6.22], [9.42, 9.92]].forEach(([a, b]) => {
+    B(a, 4.7, b, 5.22, 0, U, CORES.CREAM, 's');
+    B(a - .07, 4.63, b + .07, 5.29, 0, .4, CORES.CREAM2); B(a - .04, 4.66, b + .04, 5.26, .4, .5, CORES.CREAM);
+    B(a + .1, 4.688, b - .1, 4.7, .65, U, '#e2d9c8', 'x');
+    B((a + b) / 2 - .05, 4.6, (a + b) / 2 + .05, 4.69, 2.05, 2.45, MAT.arandela, 'x');
+  });
+  [[6.9, 5.6], [8.7, 5.6], [7.8, 6.5]].forEach(([x, z]) => cyl(x, z, .07, 6.73, 6.75, MAT.led, 16));
+  { const l = new THREE.PointLight('#ffe2b8', .5, 9, 2); l.position.set(7.8, 5.5, -5.6); grupo.add(l); }
+  B(2.2, 6.4, 5.4, 6.43, 3.585, 3.6, MAT.led, 'x'); B(2.2, 8.4, 5.4, 8.43, 3.585, 3.6, MAT.led, 'x');
+  // gourmet: mureta + cobogó
+  secaoAtual('Gourmet: mureta + cobogó');
+  B(4.95, 25.73, 9.9, 25.88, 0, 1.2, CORES.EXT, 's');
+  { const g = new THREE.PlaneGeometry(4.95, 1.4), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 4.95 / .5, uv.getY(i) * 1.4 / .5); const m = new THREE.Mesh(g, MAT.cobogo); m.position.set(7.425, 1.9, -25.8); m.castShadow = true; grupo.add(m); addSolid(4.95, 25.75, 9.9, 25.85, 1.2, 2.6, false); }
+  // ---- escada em U (18 degraus)
+  secaoAtual('Escada em U');
+  const h = U / 18, SW = LWOOD;
+  for (let i = 1; i <= 4; i++) B(8.0 + (i - 1) * .235, 9.84, 8.0 + i * .235, 10.79, 0, i * h, SW, 's');
+  B(8.94, 9.84, 9.9, 10.79, 0, 4 * h, SW, 's');
+  for (let i = 5; i <= 11; i++) { const z2 = 9.84 - (i - 5) * .234; B(8.94, z2 - .234, 9.9, z2, 0, i * h, SW, 's'); }
+  B(8.94, 7.1, 9.9, 8.2, 0, 11 * h, SW, 's');
+  for (let i = 12; i <= 18; i++) { const x2 = 8.94 - (i - 12) * .253; B(x2 - .253, 7.1, x2, 8.2, 0, i * h, SW, 's'); }
+  B(8.0, 8.2, 8.94, 9.84, 0, U + 1.0, WALL, 's');           // núcleo da escada
+  for (let i = 1; i <= 4; i++) rail('x', 10.79, 8.0 + (i - 1) * .235, 8.0 + i * .235, i * h, 1.0, false);
+  rail('x', 10.79, 8.94, 9.9, 4 * h, 1.0, false); addSolid(8.0, 10.74, 9.9, 10.84, 0, 4.9, false);
+  for (let i = 15; i <= 18; i++) { const x2 = Math.min(8.0, 8.94 - (i - 12) * .253); rail('x', 8.2, x2 - .253, x2, i * h, 1.0, false); }
+  addSolid(7.17, 8.15, 8.0, 8.25, 0, 4.9, false);
+  // ---- Garagem
+  secaoAtual('Garagem');
+  car(3.3, 5.5, 9.9);
+  B(1.9, 10.55, 4.6, 10.92, 0, 2.0, '#d8d2c6', 'n');
+  plant(7.45, 6.6, 0, 1.0);
+  // ---- Hall coberto / entrada
+  secaoAtual('Hall coberto / entrada');
+  B(8.4, 6.35, 9.75, 6.8, 0, .45, WOOD, 'n'); plant(9.55, 6.05, 0, .7);
+  B(6.3, 6.6, 7.0, 6.95, 0, .01, '#5b4b3a', 'x');
+  B(5.98, 8.2, 6.32, 9.6, 0, .85, WOOD, 'n'); mirror('z', 5.99, 8.35, 9.45, 1.1, 2.0); sph(6.15, 8.5, .98, .1, '#d26a4a');
+  // ---- Sala de estar
+  secaoAtual('Sala de estar');
+  rug(6.15, 11.9, 9.1, 15.9, 0, '#b8ab98');
+  sofa(6.0, 12.3, 6.95, 15.5, 'w', 0, '#7b7f87');
+  B(6.15, 12.6, 6.4, 12.95, .44, .7, '#c9a87e', 'x'); B(6.15, 14.8, 6.4, 15.15, .44, .7, '#c9a87e', 'x');
+  table(7.35, 13.3, 8.35, 14.5, 0, .4, LWOOD, LWOOD);
+  for (let z = 11.95; z < 15.9; z += .12) B(9.8, z, 9.84, z + .07, 0, 3.6, WOOD, 'x');
+  B(9.4, 12.6, 9.8, 15.2, 0, .5, '#2f2f31', 'n');
+  B(9.76, 13.0, 9.8, 14.85, 1.0, 2.05, M('#0d0d0f', {roughness: .2}), 'x');
+  sofa(7.6, 16.1, 8.45, 16.9, 'n', 0, '#c58a5a');
+  cyl(6.3, 16.4, .2, 0, .55, LWOOD); cyl(6.3, 16.4, .015, .55, 1.6, '#222', 6); cyl(6.3, 16.4, .2, 1.55, 1.8, '#f3e8cf');
+  plant(9.45, 11.3, 0, 1.1); plant(5.35, 11.35, 0, .9);
+  pendant(8.5, 13.3, 4.8, .5, '#e9e4da');
+  // ---- Sala de jantar
+  secaoAtual('Sala de jantar');
+  rug(6.4, 17.9, 8.6, 21.1, 0, '#9c8f7f');
+  table(7.0, 18.4, 8.0, 20.6, 0, .76, '#6e4b2e');
+  [18.85, 19.5, 20.15].forEach(z => { chair(6.65, z, 'e', 0); chair(8.35, z, 'w', 0); });
+  chair(7.5, 18.05, 'n', 0); chair(7.5, 20.95, 's', 0);
+  B(9.45, 18.2, 9.85, 20.8, 0, .8, '#3d3d40', 'n'); plant(9.65, 18.5, .8, .45);
+  frame('z', 9.84, 18.6, 20.4, 1.4, 2.5, '#c9714a');
+  [18.9, 19.5, 20.1].forEach(z => pendant(7.5, z, 2.2, .16));
+  // ---- Cozinha
+  secaoAtual('Cozinha');
+  B(1.78, 19.55, 2.38, 23.3, 0, .86, WHITE, 'n'); B(1.76, 19.53, 2.4, 23.32, .86, .9, '#3b3b3d');
+  B(2.38, 22.73, 4.0, 23.3, 0, .86, WHITE, 'n'); B(2.38, 22.71, 4.0, 23.32, .86, .9, '#3b3b3d');
+  B(1.86, 21.1, 2.28, 21.8, .89, .905, '#9aa1a6', 'x');
+  B(2.85, 22.8, 3.55, 23.25, .9, .91, '#111', 'x');
+  B(2.9, 22.95, 3.5, 23.33, 1.6, 2.4, '#c7c9cb', 'x');
+  B(1.78, 19.55, 2.13, 20.55, 1.7, 2.4, WOOD); B(1.78, 22.25, 2.13, 23.3, 1.7, 2.4, WOOD);
+  B(4.05, 22.62, 4.85, 23.3, 0, 1.9, M('#c9ccce', {metalness: .6, roughness: .3}), 'n');
+  B(4.12, 19.6, 4.85, 21.4, 0, 1.12, WOOD, 'n'); B(4.08, 19.56, 4.95, 21.44, 1.12, 1.18, '#e9e7e3');
+  [19.9, 20.5, 21.1].forEach(z => stool(5.3, z, 0));
+  [20.0, 21.2].forEach(z => pendant(4.5, z, 2.3, .14, '#d6a24a'));
+  // ---- Despensa
+  secaoAtual('Despensa');
+  B(1.8, 18.22, 4.85, 18.6, 0, 2.2, '#d4c6ae', 'n');
+  for (let y = .45; y < 2.2; y += .45) for (let x = 2.0; x < 4.7; x += .45) B(x, 18.28, x + .3, 18.55, y, y + .22, ['#c97c4f', '#e6c35c', '#7da06b', '#d8d1c4'][Math.floor(x * 3 + y * 5) % 4], 'x');
+  B(4.45, 18.6, 4.85, 19.35, 0, 2.2, '#d4c6ae', 'n');
+  // ---- Home office 2
+  secaoAtual('Home office 2');
+  desk(1.85, 17.45, 3.45, 18.05, 0, [2.65, 17.9]); officeChair(2.65, 17.05, 0);
+  B(1.8, 16.05, 2.15, 16.75, 0, 2.0, WOOD, 'n');
+  for (let y = .4; y < 2; y += .4) B(1.82, 16.1, 2.17, 16.7, y, y + .25, '#c8b9a0', 'x');
+  plant(3.3, 16.25, 0, .7);
+  // ---- Lavabo
+  secaoAtual('Lavabo');
+  toilet(2.2, 14.85, 'n', 0); sinkCab(2.9, 14.57, 3.8, 15.0, 0); mirror('x', 14.58, 3.0, 3.7, 1.15, 1.95);
+  // ---- Home office 1
+  secaoAtual('Home office 1');
+  desk(2.2, 12.45, 3.8, 13.05, 0, [3.0, 12.6]); officeChair(3.0, 13.45, 0);
+  B(1.78, 13.8, 2.12, 14.42, 0, 1.8, WOOD, 'n'); plant(4.6, 12.75, 0, .8);
+  // ---- Depósito
+  secaoAtual('Depósito');
+  B(1.8, 11.05, 4.2, 11.45, 0, 2.0, '#9a9a9a', 'n');
+  [[2.0, .1], [2.6, .1], [3.2, .55], [2.3, 1.0], [3.5, 1.45]].forEach(([x, y]) => B(x, 11.1, x + .45, 11.42, y, y + .4, '#b88c5a', 'x'));
+  // ---- Área gourmet
+  secaoAtual('Área gourmet');
+  B(7.9, 23.5, 8.6, 25.0, 0, 1.15, '#4a4a4d', 'n'); B(7.86, 23.46, 8.64, 25.04, 1.15, 1.2, '#e3e0da');
+  B(8.05, 23.9, 8.45, 24.3, 1.195, 1.205, '#9aa1a6', 'x');
+  B(9.25, 23.1, 9.85, 25.55, 0, .86, '#4a4a4d', 'n'); B(9.22, 23.08, 9.85, 25.57, .86, .9, '#e3e0da');
+  B(9.3, 23.8, 9.85, 24.8, .9, 1.5, '#a5543b', 'n'); B(9.35, 23.85, 9.8, 24.75, 1.0, 1.35, '#1c1c1c', 'x');
+  B(9.38, 23.9, 9.85, 24.7, 1.85, 3.6, '#a5543b');
+  table(6.0, 23.0, 6.9, 25.0, 0, .76, '#6e4b2e');
+  [23.4, 24.0, 24.6].forEach(z => { chair(5.62, z, 'e', 0, '#3b3b3d'); chair(7.28, z, 'w', 0, '#3b3b3d'); });
+  [23.6, 24.4].forEach(z => pendant(6.45, z, 2.4, .2, '#d6a24a'));
+  plant(5.3, 25.4, 0, .9);
+  // pontos de luz
+  secaoAtual('Pontos de luz');
+  [[7.6, 2.9, -14], [7.5, 2.9, -19.5], [3.3, 2.9, -21], [7, 2.9, -24]].forEach(p => { const l = new THREE.PointLight('#ffe8c4', .35, 7, 2); l.position.set(...p); grupo.add(l); });
+}

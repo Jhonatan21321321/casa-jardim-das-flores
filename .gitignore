@@ -1,0 +1,8 @@
+.openclaw/
+SOUL.md
+USER.md
+IDENTITY.md
+BOOTSTRAP.md
+node_modules/
+dist/
+.DS_Store
