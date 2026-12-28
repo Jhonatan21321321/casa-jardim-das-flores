@@ -1,14 +1,8 @@
-# Testa e publica o site no GitHub Pages a cada push na main.
-name: Testar e publicar
+name: Testar
 on:
   push:
     branches: [main]
   pull_request:
-  workflow_dispatch:
-permissions:
-  contents: read
-  pages: write
-  id-token: write
 jobs:
   testar:
     runs-on: ubuntu-latest
@@ -18,20 +12,3 @@ jobs:
         with: {node-version: 22}
       - run: npm install --no-audit --no-fund
       - run: npm test
-  publicar:
-    if: github.event_name != 'pull_request'
-    needs: testar
-    runs-on: ubuntu-latest
-    concurrency:
-      group: pages-deploy
-      cancel-in-progress: false
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v4
-        with: {path: .}
-      - id: deploy
-        uses: actions/deploy-pages@v4
