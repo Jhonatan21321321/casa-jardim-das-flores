@@ -220,6 +220,14 @@ export function carroX(x1, x2, cz, cor = '#9e2b25') {
   B(x2 - .01, z1 + .18, x2 + .01, z1 + .48, .65, .78, '#fff8d0', 'x'); B(x2 - .01, z2 - .48, x2 + .01, z2 - .18, .65, .78, '#fff8d0', 'x');
   B(x1 - .01, z1 + .18, x1 + .01, z1 + .48, .65, .78, '#b3261e', 'x'); B(x1 - .01, z2 - .48, x1 + .01, z2 - .18, .65, .78, '#b3261e', 'x');
 }
+// carro em qualquer ângulo (graus, na planta: 0 = frente para +x, 90 = frente para os fundos), centro em (cx, cz)
+export function carro(cx, cz, ang, cor = '#9e2b25') {
+  const antes = cur, n0 = solids.length, g = new THREE.Group();
+  cur = g; carroX(-2.25, 2.25, 0, cor); solids.length = n0; cur = antes;
+  const a = ang * Math.PI / 180, ux = Math.cos(a), uz = Math.sin(a);
+  g.position.set(cx, 0, -cz); g.rotation.y = a; g.name = secao; cur.add(g);
+  for (let t = -2.0; t <= 2.01; t += .4) { const x = cx + ux * t, z = cz + uz * t; addSolid(x - .62, z - .62, x + .62, z + .62, 0, 1.4, true); }
+}
 // árvore frutífera enxertada (porte baixo): 'limao', 'laranja', 'acerola', 'jabuticaba', 'mamao'
 export function arvoreFruta(x, z, tipo) {
   const frutas = (cx, cy, cz, r, n, cor, tam) => {

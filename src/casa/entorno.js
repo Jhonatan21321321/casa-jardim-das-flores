@@ -1,9 +1,9 @@
-// Lote, ruas (Flor de Liz na frente e Girassóis nos fundos), muros com portão de carro, vaga e pomar nos fundos, jardim frontal com a fonte e Sistema de Lazer.
+// Lote, ruas (Flor de Liz na frente e Girassóis nos fundos), muros com portão basculante, vaga na diagonal e pomar nos dois cantos dos fundos, jardim frontal com a fonte e Sistema de Lazer.
 import * as THREE from 'three';
 import {U, LOTE} from '../config.js';
 import {M, MAT, CORES} from '../materiais.js';
 import {secaoAtual, addSolid, box, B, cyl, sph, floorRect, vPlane, wall, D, W, rail, ironRail, sofa, bed, table, chair, stool, plant, wardrobe, desk, officeChair,
-  toilet, sinkCab, mirror, shower, rug, pendant, frame, tree, cypress, flowers, car, carroX, arvoreFruta, luz, WALL, WOOD, LWOOD, DARK, WHITE} from '../construtores.js';
+  toilet, sinkCab, mirror, shower, rug, pendant, frame, tree, cypress, flowers, car, carroX, carro, arvoreFruta, luz, WALL, WOOD, LWOOD, DARK, WHITE} from '../construtores.js';
 
 export function construir(grupo) {
   const gnd = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), M('#7f9a66', {roughness: 1})); gnd.rotation.x = -Math.PI / 2; gnd.position.y = -.03; gnd.receiveShadow = true; grupo.add(gnd);
@@ -32,8 +32,8 @@ export function construir(grupo) {
       m.position.set((x1 + x2) / 2, .9, -(z1 + z2) / 2); m.rotation.y = Math.atan2(z2 - z1, x2 - x1); m.castShadow = m.receiveShadow = true; m.name = 'Muros'; grupo.add(m);
     }
   };
-  // portão de carro nos fundos (3 m), encostado no muro do Lote 11, para a vaga ao lado da área gourmet
-  const VAO = [.45, .97];
+  // portão de carro nos fundos: basculante de 4,5 m ao longo de quase todo o muro da rua (aberto, na horizontal)
+  const VAO = [.2, .97];
   diag(0, 26.23, 4.7, 29.7, VAO); diag(10, 26.17, 4.7, 29.7);
   // caixa inclinada de (ax, az) a (bx, bz), deslocada "off" metros para dentro do lote
   const inclinada = (ax, az, bx, bz, y0, y1, esp, mat, off = 0, nome = 'Portão dos fundos') => {
@@ -44,32 +44,27 @@ export function construir(grupo) {
   };
   secaoAtual('Portão dos fundos');
   {
-    const ponto = t => [4.7 * t, 26.23 + 3.47 * t], p1 = ponto(VAO[0]), p2 = ponto(VAO[1]);
-    for (const [x, z] of [p1, p2]) B(x - .16, z - .16, x + .16, z + .16, 0, 2.1, CORES.CREAM, 's');
-    // portão de correr aberto: recolhido por dentro, junto ao muro
-    const a = ponto(.02), PRETO = M('#1d1d1f', {metalness: .5, roughness: .4});
-    inclinada(a[0], a[1], p1[0], p1[1], .05, 1.85, .05, PRETO, .14);
-    for (let t = .04; t < VAO[0] - .01; t += .025) { const q = ponto(t); B(q[0] + .594 * .14 - .012, q[1] - .804 * .14 - .012, q[0] + .594 * .14 + .012, q[1] - .804 * .14 + .012, .05, 1.85, '#2b2b2d', 'x'); }
-    inclinada(ponto(.02)[0], ponto(.02)[1], p2[0], p2[1], 0, .03, .08, M('#7a7a7c', {metalness: .6}), .14);   // trilho no chão
+    const ponto = t => [4.7 * t, 26.23 + 3.47 * t], p1 = ponto(VAO[0]), p2 = ponto(VAO[1]), PRETO = M('#1d1d1f', {metalness: .5, roughness: .4});
+    for (const [x, z] of [p1, p2]) B(x - .18, z - .18, x + .18, z + .18, 0, 2.45, CORES.CREAM, 's');
+    inclinada(p1[0], p1[1], p2[0], p2[1], 2.3, 2.45, .2, M(CORES.CREAM));                       // viga sobre o portão
+    inclinada(p1[0], p1[1], p2[0], p2[1], 2.16, 2.22, 1.1, PRETO, .55);                          // folha basculante aberta
+    for (let t = VAO[0] + .03; t < VAO[1] - .01; t += .03) { const q = ponto(t); inclinada(q[0], q[1], q[0] + .004, q[1] + .003, 2.13, 2.16, 1.1, M('#2b2b2d'), .55); }
   }
-  // vaga do carro: piso de concreto do portão até ao lado da área gourmet
+  // vaga do carro: piso de concreto do portão até a frente da cozinha
   secaoAtual('Vaga dos fundos');
   {
-    const sh = new THREE.Shape(), pts = [[2.115, 27.79], [4.56, 29.6], [7.25, 28.0], [8.5, 27.17], [8.5, 25.92], [2.9, 25.92]];
+    const sh = new THREE.Shape(), pts = [[.94, 26.92], [4.56, 29.6], [5.4, 29.0], [5.4, 25.95], [4.9, 25.95], [4.85, 23.55], [2.0, 23.55], [1.75, 26.0]];
     pts.forEach(([x, z], i) => i ? sh.lineTo(x, z) : sh.moveTo(x, z));
     const g = new THREE.ShapeGeometry(sh), uv = g.attributes.uv, pos = g.attributes.position;
     for (let i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i) / 1.5, pos.getY(i) / 1.5);
     const m = new THREE.Mesh(g, MAT.concreto); m.rotation.x = -Math.PI / 2; m.position.y = .01; m.receiveShadow = true; m.name = 'Vaga dos fundos'; grupo.add(m);
-    carroX(3.05, 7.35, 26.87, '#e9eaec');
+    carro(3.485, 25.92, -105, '#e9eaec');                // entrou pelo portão na diagonal, frente para a cozinha
   }
-  // pomar enxertado perto da cozinha: limão, acerola, laranja, mamão e jabuticaba
+  // pomar enxertado nos dois cantos: à esquerda (acima do corredor) e à direita (acima da área gourmet)
   secaoAtual('Pomar');
   {
-    floorRect(.3, 23.6, 4.3, 25.95, .006, MAT.grama, 1.5);
-    for (let x = .5; x < 4.5; x += .62) B(x, 23.52, x + .5, 23.6, 0, .12, '#8a857d', 'x');          // bordinha junto à cozinha
-    [[.85, 24.25, 'limao'], [2.0, 24.2, 'acerola'], [3.25, 24.35, 'laranja'], [.75, 25.4, 'mamao'], [1.95, 25.35, 'jabuticaba']]
+    [[.6, 24.5, 'limao'], [.75, 25.6, 'acerola'], [.85, 26.55, 'mamao'], [6.3, 26.6, 'laranja'], [7.8, 26.55, 'jabuticaba']]
       .forEach(([x, z, tipo]) => arvoreFruta(x, z, tipo));
-    for (let x = 2.65; x < 4.9; x += .55) B(x, 25.55, x + .45, 25.85, 0, .03, '#d8d3ca', 'x');       // pisantes até a porta da gourmet
   }
   // Rua dos Girassóis Brancos (fundos): curva de raio 19 m passando pelo muro de trás, como no levantamento
   secaoAtual('Rua dos Girassóis Brancos');
