@@ -68,19 +68,27 @@ export function construir(grupo) {
   rail('x', 10.79, 8.94, 9.9, 4 * h, 1.0, false); addSolid(8.0, 10.74, 9.9, 10.84, 0, 4.9, false);
   for (let i = 15; i <= 18; i++) { const x2 = Math.min(8.0, 8.94 - (i - 12) * .253); rail('x', 8.2, x2 - .253, x2, i * h, 1.0, false); }
   addSolid(7.17, 8.15, 8.0, 8.25, 0, 4.9, false);
-  // ---- plataforma elevatória no meio da escada (caixa de vidro com estrutura preta; porta do lado do hall)
+  // ---- plataforma elevatória simples no meio da escada: cabine baixa (1,1 m) de vidro com estrutura preta,
+  //      piso de madeira e coluna-trilho preta que sobe até o pavimento superior; portinhola no patamar de cima
   secaoAtual('Plataforma elevatória');
   {
-    const x1 = 8.02, x2 = 8.92, z1 = 8.22, z2 = 9.82, topo = U + 2.3, PRETO = M('#1b1b1d', {metalness: .6, roughness: .35});
-    for (const [x, z] of [[x1, z1], [x2, z1], [x1, z2], [x2, z2]]) B(x - .03, z - .03, x + .03, z + .03, 0, topo, PRETO, 'x');
-    B(x1 - .03, z1 - .03, x2 + .03, z2 + .03, topo - .08, topo, PRETO, 'x');                 // tampa
-    for (const y of [0, U]) B(x1 - .03, z1 - .03, x2 + .03, z2 + .03, y + 2.2, y + 2.26, PRETO, 'x');  // travessas das portas
-    box(x1, z1 - .01, x2, z1 + .01, 0, topo, MAT.vidro, 'x'); box(x1, z2 - .01, x2, z2 + .01, 0, topo, MAT.vidro, 'x');
-    box(x2 - .01, z1, x2 + .01, z2, 0, topo, MAT.vidro, 'x'); box(x1 - .01, z1, x1 + .01, z2, 0, topo, MAT.vidro, 'x');
-    B(x1 + .02, z1 + .02, x2 - .02, z2 - .02, .01, .07, '#6d6d70', 'x');                     // piso da plataforma
-    B(x1 + .05, z2 - .09, x1 + .25, z2 - .05, 1.0, 1.25, '#2a2a2c', 'x');                    // botoeira
-    for (const y of [0, U]) B(x1 - .035, z1 + .25, x1 - .02, z2 - .25, y + .02, y + 2.18, PRETO, 'x'); // marcos das portas
-    addSolid(8.0, 8.2, 8.94, 9.84, 0, topo, false);
+    const PRETO = M('#1b1b1d', {metalness: .6, roughness: .35});
+    const x1 = 8.04, xc = 8.78, z1 = 8.24, z2 = 9.8, hc = 1.12;   // cabine de x1 até xc; coluna de xc até 8.92
+    B(xc, z1 + .3, 8.92, z2 - .3, 0, U + 1.15, PRETO, 'x');        // coluna-trilho
+    B(xc - .02, z1 + .45, xc, z2 - .45, .3, U + .9, '#3a3a3d', 'x'); // guia
+    B(x1, z1, xc, z2, 0, .1, PRETO, 'x');                           // base
+    B(x1 + .03, z1 + .03, xc - .03, z2 - .03, .1, .12, '#b08458', 'x');  // piso de madeira
+    for (const [x, z] of [[x1, z1], [xc, z1], [x1, z2], [xc, z2]]) B(x - .025, z - .025, x + .025, z + .025, .1, .1 + hc, PRETO, 'x');
+    B(x1 - .025, z1 - .025, xc + .025, z1 + .025, .1 + hc - .05, .1 + hc, PRETO, 'x'); B(x1 - .025, z2 - .025, xc + .025, z2 + .025, .1 + hc - .05, .1 + hc, PRETO, 'x');
+    B(x1 - .025, z1, x1 + .025, z2, .1 + hc - .05, .1 + hc, PRETO, 'x'); B(xc - .025, z1, xc + .025, z2, .1 + hc - .05, .1 + hc, PRETO, 'x');
+    box(x1, z1 - .008, xc, z1 + .008, .12, .1 + hc - .05, MAT.vidro, 'x'); box(x1, z2 - .008, xc, z2 + .008, .12, .1 + hc - .05, MAT.vidro, 'x');
+    box(x1 - .008, z1, x1 + .008, z2, .12, .1 + hc - .05, MAT.vidro, 'x');          // porta de vidro (lado do hall)
+    B(x1 - .04, z2 - .35, x1 - .02, z2 - .2, .9, 1.05, '#2a2a2c', 'x');              // botoeira
+    // portinhola no patamar do superior
+    for (const z of [z1, z2]) B(x1 - .03, z - .03, x1 + .03, z + .03, U, U + 1.1, PRETO, 'x');
+    B(x1 - .03, z1, x1 + .03, z2, U + 1.05, U + 1.1, PRETO, 'x');
+    box(x1 - .008, z1, x1 + .008, z2, U + .05, U + 1.05, MAT.vidro, 'x');
+    addSolid(8.0, 8.2, 8.94, 9.84, 0, U + 1.2, false);
   }
   // ---- Garagem
   secaoAtual('Garagem');
