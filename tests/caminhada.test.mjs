@@ -34,3 +34,4 @@ rota('pavimento superior: circulação, suíte e varanda 2', [6.6, 8.4, U], [[6.
 rota('varanda 1 pela porta de vidro', [6.6, 8.4, U], [[5.0, 8.4], [4.5, 6.5, U]]);
 rota('térreo: sala, escritórios, lavabo, cozinha e gourmet', [6.6, 11.5], [[5.4, 13.9], [4.4, 14.0], [5.4, 14.0], [5.4, 15.2], [4.4, 15.45], [3.2, 15.45], [4.4, 15.45], [5.4, 16.6], [4.4, 16.6], [5.4, 16.6], [5.4, 21.9], [4.4, 21.9], [3.2, 21], [5.6, 22.0], [6.5, 22.0], [5.6, 22.6], [5.2, 24.6], [4.0, 24.6]]);
 rota('garagem até o corredor lateral e quintal', [6.6, 9.5], [[5.3, 10.5], [5.3, 6.0], [4.6, 10.22], [1.0, 10.22], [0.85, 11.5], [0.85, 23.0], [2.5, 25.0]]);
+rota('quintal dos fundos até a Rua dos Girassóis pelo portão', [2.5, 25.0], [[2.6, 27.3], [1.87, 28.6], [-.2, 31.4]]);

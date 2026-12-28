@@ -1,4 +1,4 @@
-// Lote, rua, calçada, muros, jardim frontal com a fonte e vizinhança.
+// Lote, ruas (Flor de Liz na frente e Girassóis nos fundos), muros com portão, jardim frontal com a fonte e Sistema de Lazer.
 import * as THREE from 'three';
 import {U, LOTE} from '../config.js';
 import {M, MAT, CORES} from '../materiais.js';
@@ -21,12 +21,44 @@ export function construir(grupo) {
   secaoAtual('Muros');
   const MURO = '#d9d3c7';
   B(-.08, 0, .08, 26.23, 0, 1.8, MURO, 's'); B(9.92, 0, 10.08, 26.17, 0, 1.8, MURO, 's');
-  const diag = (ax, az, bx, bz) => {
-    const n = 14; for (let i = 0; i < n; i++) { const x = ax + (bx - ax) * (i + .5) / n, z = az + (bz - az) * (i + .5) / n; addSolid(x - .25, z - .25, x + .25, z + .25, 0, 1.8, false); }
-    const len = Math.hypot(bx - ax, bz - az), m = new THREE.Mesh(new THREE.BoxGeometry(len, 1.8, .16), M(MURO));
-    m.position.set((ax + bx) / 2, .9, -(az + bz) / 2); m.rotation.y = Math.atan2(bz - az, bx - ax); m.castShadow = m.receiveShadow = true; grupo.add(m);
+  // muro inclinado de (ax, az) até (bx, bz); vao = [t1, t2] trecho aberto (0 a 1 ao longo do muro)
+  const diag = (ax, az, bx, bz, vao = null) => {
+    const trechos = vao ? [[0, vao[0]], [vao[1], 1]] : [[0, 1]];
+    for (const [t1, t2] of trechos) {
+      const x1 = ax + (bx - ax) * t1, z1 = az + (bz - az) * t1, x2 = ax + (bx - ax) * t2, z2 = az + (bz - az) * t2;
+      const len = Math.hypot(x2 - x1, z2 - z1), n = Math.max(1, Math.ceil(len / .4));
+      for (let i = 0; i < n; i++) { const x = x1 + (x2 - x1) * (i + .5) / n, z = z1 + (z2 - z1) * (i + .5) / n; addSolid(x - .22, z - .22, x + .22, z + .22, 0, 1.8, false); }
+      const m = new THREE.Mesh(new THREE.BoxGeometry(len, 1.8, .16), M(MURO));
+      m.position.set((x1 + x2) / 2, .9, -(z1 + z2) / 2); m.rotation.y = Math.atan2(z2 - z1, x2 - x1); m.castShadow = m.receiveShadow = true; m.name = 'Muros'; grupo.add(m);
+    }
   };
-  diag(0, 26.23, 4.7, 29.7); diag(10, 26.17, 4.7, 29.7);
+  diag(0, 26.23, 4.7, 29.7, [.3, .7]); diag(10, 26.17, 4.7, 29.7);
+  // portão dos fundos (saída para a Rua dos Girassóis): pilares + duas folhas abertas para dentro
+  secaoAtual('Portão dos fundos');
+  {
+    const p1 = [0 + 4.7 * .3, 26.23 + 3.47 * .3], p2 = [0 + 4.7 * .7, 26.23 + 3.47 * .7], dentro = [.594, -.804];
+    for (const [x, z] of [p1, p2]) B(x - .16, z - .16, x + .16, z + .16, 0, 2.1, CORES.CREAM, 's');
+    const folha = ([x, z]) => {
+      const bx = x + dentro[0] * .9, bz = z + dentro[1] * .9, m = new THREE.Mesh(new THREE.BoxGeometry(.9, 1.8, .04), M('#1d1d1f', {metalness: .5, roughness: .4}));
+      m.position.set((x + bx) / 2, .95, -(z + bz) / 2); m.rotation.y = Math.atan2(bz - z, bx - x); m.castShadow = true; m.name = 'Portão dos fundos'; grupo.add(m);
+    };
+    folha(p1); folha(p2);
+  }
+  // Rua dos Girassóis Brancos (fundos): curva de raio 19 m passando pelo muro de trás, como no levantamento
+  secaoAtual('Rua dos Girassóis Brancos');
+  {
+    const C = [-8.8, 43.06], a0 = -1.85, da = 1.85;   // centro da curva e trecho desenhado (radianos)
+    const anel = (r1, r2, y, m, t0 = a0, dt = da) => {
+      const g = new THREE.RingGeometry(r1, r2, 64, 1, t0, dt), uv = g.attributes.uv, pos = g.attributes.position;
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i) / 2, pos.getY(i) / 2);
+      const mesh = new THREE.Mesh(g, m); mesh.rotation.x = -Math.PI / 2; mesh.position.set(C[0], y, -C[1]); mesh.receiveShadow = true; mesh.name = 'Rua dos Girassóis Brancos'; grupo.add(mesh);
+    };
+    anel(18.05, 19.0, .02, MAT.concreto);     // calçada do lado do lote
+    anel(11.0, 18.05, .01, MAT.asfalto);      // pista
+    anel(9.6, 11.0, .02, MAT.concreto);       // calçada do outro lado
+    for (let t = a0 + .02; t < a0 + da - .06; t += .09) anel(14.45, 14.6, .015, M('#e8e3cf'), t, .045);  // faixa tracejada
+    anel(18.0, 18.05, .03, M('#9d998f'));     // meio-fio
+  }
   // frente: garagem / acesso / jardim
   secaoAtual('Frente: garagem / acesso / jardim');
   floorRect(0.08, 0, 5.9, 5, .004, MAT.concreto, 1.5);
@@ -57,10 +89,8 @@ export function construir(grupo) {
   flowers(5.95, .3, 6.28, 4.0, 22); flowers(7.8, 4.2, 8.4, 4.55, 8);
   plant(9.65, .5, 0, .8);
   plant(1.0, 24.6, 0, 1.0); plant(3.9, 26.3, 0, 1.2); plant(.5, 22.6, 0, .8);
-  // vizinhos
-  secaoAtual('Vizinhos');
-  B(10.6, 4, 19.5, 24, 0, 6.6, '#cfc7b8'); B(10.6, 4, 19.5, 24, 6.6, 7.0, '#8d8a85');
-  for (let z = 6; z < 22; z += 3.2) B(10.58, z, 10.6, z + 1.6, 1, 2.3, '#556', 'x');
-  [[-3, 4], [-6, 9], [-3.5, 15], [-7, 20], [-4, 26], [-9, 3], [-10, 14]].forEach(([x, z], i) => tree(x, z, 1 + (i % 3) * .2));
+  // Sistema de Lazer (área verde à esquerda); à direita (Lote 12) não há construção
+  secaoAtual('Sistema de Lazer');
+  [[-3, 4], [-6, 9], [-3.5, 15], [-7, 20], [-4, 22.5], [-9, 3], [-10, 14]].forEach(([x, z], i) => tree(x, z, 1 + (i % 3) * .2));
   B(-12, 6, -2.5, 24, -.01, .005, MAT.grama, 'x');
 }
