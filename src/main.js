@@ -6,6 +6,11 @@ import {tQueda} from './materiais.js';
 import {construirCasa} from './casa/index.js';
 import {FisicaCaixas, FisicaMalha, mover, OLHOS} from './fisica.js';
 import {lerConfig, carregarUrl, carregarArquivos} from './modelo-importado.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {SSAOPass} from 'three/addons/postprocessing/SSAOPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {Sky} from 'three/addons/objects/Sky.js';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -26,14 +31,50 @@ scene.background = new THREE.Color('#bcd7ea');
 scene.fog = new THREE.Fog('#bcd7ea', 70, 180);
 const camera = new THREE.PerspectiveCamera(60, 1, 0.05, 400);
 camera.rotation.order = 'YXZ';
-scene.add(new THREE.HemisphereLight('#eef5ff', '#8b7b66', 0.75));
-scene.add(new THREE.AmbientLight('#ffffff', 0.15));
+const hemi = new THREE.HemisphereLight('#eef5ff', '#8b7b66', 0.75), amb = new THREE.AmbientLight('#ffffff', 0.15);
+scene.add(hemi, amb);
 const sun = new THREE.DirectionalLight('#fff4e2', 1.0);
 sun.position.set(-14, 32, 12); sun.target.position.set(5, 0, -15);
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, {left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 90});
 sun.shadow.bias = -0.0005;
 scene.add(sun, sun.target);
+
+// ---------- modo realista: céu físico, reflexos do céu (environment), sombras finas e oclusão de ambiente (SSAO)
+// "Rápido" = visual simples (bom para celular). A escolha fica salva neste navegador.
+const sky = new Sky(); sky.scale.setScalar(350); sky.visible = false; scene.add(sky);
+const solDir = sun.position.clone().sub(sun.target.position).normalize();
+{ const u = sky.material.uniforms; u.turbidity.value = 3.5; u.rayleigh.value = 1.4; u.mieCoefficient.value = .004; u.mieDirectionalG.value = .8; }
+sky.material.uniforms.sunPosition.value.copy(solDir);
+let ambiente = null;
+function criarAmbiente() {
+  const pm = new THREE.PMREMGenerator(renderer), cena = new THREE.Scene(), s2 = new Sky(); s2.scale.setScalar(100);
+  Object.keys(sky.material.uniforms).forEach(k => { const v = sky.material.uniforms[k].value; s2.material.uniforms[k].value = v && v.clone ? v.clone() : v; });
+  cena.add(s2); const t = pm.fromScene(cena).texture; pm.dispose(); return t;
+}
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const ssao = new SSAOPass(scene, camera, innerWidth, innerHeight);
+Object.assign(ssao, {kernelRadius: .45, minDistance: .0008, maxDistance: .06});
+composer.addPass(ssao); composer.addPass(new OutputPass());
+function ajustarMateriais(raiz, realista) {
+  raiz.traverse(o => { if (!o.isMesh) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m && 'envMapIntensity' in m) { m.envMapIntensity = realista ? (m.metalness > .3 ? 1 : .45) : 1; m.needsUpdate = true; } }); });
+}
+let realista = false;
+function definirQualidade(r) {
+  realista = r;
+  if (r && !ambiente) ambiente = criarAmbiente();
+  scene.environment = r ? ambiente : null;
+  scene.background = r ? null : new THREE.Color('#bcd7ea'); sky.visible = r;
+  scene.fog.color.set(r ? '#d4e3ee' : '#bcd7ea');
+  hemi.intensity = r ? .3 : .75; amb.intensity = r ? 0 : .15; sun.intensity = r ? 1.6 : 1.0;
+  sun.shadow.mapSize.set(r ? 4096 : 2048, r ? 4096 : 2048); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+  renderer.toneMappingExposure = r ? .95 : 1.05;
+  ajustarMateriais(scene, r);
+  const b = document.getElementById('bQual'); if (b) { b.textContent = r ? 'Realista' : 'Rápido'; b.classList.toggle('on', r); }
+  try { localStorage.setItem('casa.qualidade', r ? 'realista' : 'rapido'); } catch (e) {}
+}
+function desenhar() { if (realista) composer.render(); else renderer.render(scene, camera); }
 
 // ---------- casa (modelo interno)
 const {grupos, solids, mapWalls} = construirCasa();
@@ -95,8 +136,9 @@ Object.entries(CENAS).forEach(([id, c]) => {
 });
 $('bWalk').onclick = passear;
 $('bLab').onclick = () => { labOn = !labOn; $('bLab').classList.toggle('on', labOn); atualizarRotulos(); };
+$('bQual').onclick = () => definirQualidade(!realista);
 $('bFoto').onclick = () => {
-  renderer.render(scene, camera);
+  desenhar();
   const a = document.createElement('a'); a.href = canvas.toDataURL('image/png'); a.download = `casa-${modo === 'passear' ? 'passeio' : cena}.png`; a.click();
 };
 const sel = $('go');
@@ -124,7 +166,7 @@ async function carregarSkp() {
   try {
     if (importado) scene.remove(importado);
     importado = await carregarUrl('modelo/' + cfgModelo.arquivo, cfgModelo, p => mostrarAviso(`Carregando o modelo do SketchUp… ${Math.round(p * 100)}%`, 0));
-    scene.add(importado); usarModelo('skp'); mostrarAviso('Modelo do SketchUp carregado.');
+    scene.add(importado); ajustarMateriais(importado, realista); usarModelo('skp'); mostrarAviso('Modelo do SketchUp carregado.');
   } catch (e) { console.error(e); mostrarAviso('Não consegui abrir o modelo do SketchUp: ' + e.message, 8000); usarModelo('interno'); }
 }
 selModelo.onchange = () => { if (selModelo.value === 'skp') { importado ? usarModelo('skp') : carregarSkp(); } else usarModelo('interno'); };
@@ -134,7 +176,7 @@ addEventListener('drop', async e => {
   mostrarAviso('Abrindo arquivo…', 0);
   try {
     if (importado) scene.remove(importado);
-    importado = await carregarArquivos(e.dataTransfer.files, cfgModelo || {}); scene.add(importado); usarModelo('skp');
+    importado = await carregarArquivos(e.dataTransfer.files, cfgModelo || {}); scene.add(importado); ajustarMateriais(importado, realista); usarModelo('skp');
     mostrarAviso('Modelo aberto (só neste navegador; para publicar, salve em modelo/).', 6000);
   } catch (err) { mostrarAviso(err.message, 8000); }
 });
@@ -207,7 +249,7 @@ function ondeEstou(fl) {
 }
 
 // ---------- laço principal
-function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 let camY = P.pe + OLHOS, quadros = 0;
 const clock = new THREE.Clock();
@@ -251,13 +293,15 @@ function passo(dt) {
   if (!semUI) { drawMap(fl); ondeEstou(fl); }
 }
 function loop() {
-  const dt = Math.min(clock.getDelta(), .05); passo(dt); renderer.render(scene, camera);
+  const dt = Math.min(clock.getDelta(), .05); passo(dt); desenhar();
   if (++quadros === 3) window.__pronto = true;
   requestAnimationFrame(loop);
 }
 
 // ---------- início
 $('load').remove();
+{ let q = params.get('qualidade'); try { q = q || localStorage.getItem('casa.qualidade'); } catch (e) {}
+  definirQualidade(q ? q === 'realista' : !touch); }
 definirCena(CENAS[params.get('cena')] ? params.get('cena') : 'casa-completa');
 if (params.get('cena') === 'passear') passear();
 if (params.get('modelo') === 'skp') carregarSkp();

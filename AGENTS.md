@@ -20,7 +20,7 @@ O dono da casa pede mudanças em português ("muda o sofá de lugar", "coloca um
 | `src/construtores.js` | Peças prontas: `wall`, `B` (caixa), `cyl`, `sofa`, `bed`, `table`, `chair`, `plant`, `wardrobe`, `desk`, `toilet`, `sinkCab`, `shower`, `rug`, `pendant`, `cypress`, `flowers`, `car`… |
 | `src/materiais.js` | Cores (`CORES`) e materiais com textura (`MAT`) |
 | `src/fisica.js` | Colisão e escada do passeio (não costuma precisar mexer) |
-| `src/main.js` | Interface, câmera, cenas, passeio, minimapa |
+| `src/main.js` | Interface, câmera, cenas, passeio, minimapa e o modo **Realista** (céu físico, reflexos do céu, sombras finas e SSAO; botão Realista/Rápido, `?qualidade=rapido` na URL) |
 | `modelo/` | Modelo exportado do SketchUp (`casa.dae`) + `config.json`; `modelo/original/` guarda o `.skp` |
 | `texturas/` | Texturas realistas (geradas pelo Gemini). Se existir `texturas/<nome>.png`, substitui a textura desenhada |
 | `renders/` | Renders realistas do Gemini + `index.json` (lidos por `galeria.html`) |

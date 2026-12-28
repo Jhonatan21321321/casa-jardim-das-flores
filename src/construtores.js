@@ -65,60 +65,47 @@ function wallMat(ext) {
 export function wall(ax, c, a, b, y0, y1, ops = [], ext = null, fl = 'G') {
   const m = wallMat(ext);
   mapWalls.push({ax, c, a, b, ops, fl});
-  const seg = (s, e, ya, yb, mm = m, f = 's') => {
+  const halfT = T / 2;
+  // caixa no sistema da parede: s..e ao longo da parede, d1..d2 = profundidade a partir do eixo da parede
+  const peca = (s, e, d1, d2, ya, yb, mm, f) => {
     if (e - s < .005 || yb - ya < .005) return;
-    if (ax === 'x') box(s, c - T / 2, e, c + T / 2, ya, yb, mm, f); else box(c - T / 2, s, c + T / 2, e, ya, yb, mm, f);
+    if (ax === 'x') box(s, c + d1, e, c + d2, ya, yb, mm, f); else box(c + d1, s, c + d2, e, ya, yb, mm, f);
   };
+  const seg = (s, e, ya, yb, mm = m, f = 's') => peca(s, e, -halfT, halfT, ya, yb, mm, f);
+  const vaos = ops.slice().sort((u, v) => u.s - v.s);
+  const livre = (s, e) => s >= a && e <= b && !vaos.some(o => s < o.e && e > o.s);
+  const batente = M('#5a3a22'), folha = M('#8f6540'), bw = .07;
   let p = a;
-  ops.slice().sort((u, v) => u.s - v.s).forEach(o => {
+  vaos.forEach(o => {
     seg(p, o.s, y0, y1);
     const sill = o.sill || 0, head = o.h || 2.1;
     if (sill > 0) seg(o.s, o.e, y0, y0 + sill);
     seg(o.s, o.e, y0 + head, y1);
-    if (o.w) {
-      seg(o.s, o.e, y0 + sill, y0 + head, MAT.vidro, 'sx');
-    } else {
-      // É vão de porta (D): batentes de madeira escura (#5a3a22) nos dois lados e em cima (7 cm largura)
-      // Só cria a folha de porta se a largura for <= 1.0m. Vãos maiores (> 1.0m) são de correr/passagem.
-      const doorW = o.e - o.s;
-      const batenteMat = M('#5a3a22');
-      const folhaMat = M('#8f6540');
-      const halfT = T / 2;
-      const bw = 0.07; // 7 cm largura
-
-      if (ax === 'x') {
-        box(o.s, c - halfT, o.s + bw, c + halfT, y0, y0 + head, batenteMat, 'x');
-        box(o.e - bw, c - halfT, o.e, c + halfT, y0, y0 + head, batenteMat, 'x');
-        box(o.s, c - halfT, o.e, c + halfT, y0 + head - bw, y0 + head, batenteMat, 'x');
-        if (doorW <= 1.0) {
-          // Folha de porta encostada na parede por dentro do cômodo (não sólida)
-          box(o.s, c + halfT, o.e, c + halfT + 0.04, y0, y0 + head - 0.02, folhaMat, 'x');
-        }
-      } else {
-        box(c - halfT, o.s, c + halfT, o.s + bw, y0, y0 + head, batenteMat, 'x');
-        box(c - halfT, o.e - bw, c + halfT, o.e, y0, y0 + head, batenteMat, 'x');
-        box(c - halfT, o.s, c + halfT, o.e, y0 + head - bw, y0 + head, batenteMat, 'x');
-        if (doorW <= 1.0) {
-          box(c + halfT, o.s, c + halfT + 0.04, o.e, y0, y0 + head - 0.02, folhaMat, 'x');
-        }
+    if (o.w) seg(o.s, o.e, y0 + sill, y0 + head, MAT.vidro, 'sx');
+    else {
+      // porta: batentes de madeira escura (7 cm) nos dois lados e em cima, saltando 1 cm das faces da parede
+      peca(o.s, o.s + bw, -halfT - .01, halfT + .01, y0, y0 + head, batente, 'x');
+      peca(o.e - bw, o.e, -halfT - .01, halfT + .01, y0, y0 + head, batente, 'x');
+      peca(o.s, o.e, -halfT - .01, halfT + .01, y0 + head - bw, y0 + head + .01, batente, 'x');
+      // folha só em vãos de até 1 m (os maiores são de correr/passagem): aberta, encostada na parede ao lado do vão
+      const w = o.e - o.s - 2 * bw;
+      if (w > .3 && o.e - o.s <= 1.0 && !ext) {
+        const lado = livre(o.e, o.e + w) ? [o.e, o.e + w] : livre(o.s - w, o.s) ? [o.s - w, o.s] : null;
+        if (lado) peca(lado[0], lado[1], halfT + .002, halfT + .042, y0 + .01, y0 + head - bw - .01, folha, 'x');
       }
     }
     p = o.e;
   });
   seg(p, b, y0, y1);
-
-  // Rodapé cinza-escuro (#6b6660), 10 cm de altura, nas duas faces de todas as paredes internas (!ext)
-  if (!ext && (y1 - y0) > 0.5) {
-    const rH = 0.10;
-    const rCol = '#6b6660';
-    const offset = T / 2 + 0.001;
-    if (ax === 'x') {
-      box(a, c - offset, b, c - offset + 0.002, y0, y0 + rH, rCol, 'x');
-      box(a, c + offset - 0.002, b, c + offset, y0, y0 + rH, rCol, 'x');
-    } else {
-      box(c - offset, a, c - offset + 0.002, b, y0, y0 + rH, rCol, 'x');
-      box(c + offset - 0.002, a, c + offset, b, y0, y0 + rH, rCol, 'x');
-    }
+  // rodapé cinza-escuro (10 cm) nas duas faces das paredes internas, interrompido nas portas
+  if (!ext && (y1 - y0) > .5) {
+    const rod = M('#6b6660');
+    let q = a;
+    [...vaos.filter(o => !o.w), {s: b, e: b}].forEach(o => {
+      peca(q, o.s, -halfT - .012, -halfT, y0, y0 + .1, rod, 'x');
+      peca(q, o.s, halfT, halfT + .012, y0, y0 + .1, rod, 'x');
+      q = o.e;
+    });
   }
 }
 export const D = (s, e, h = 2.1) => ({s, e, h});
