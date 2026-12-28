@@ -129,6 +129,15 @@ function passear() {
 }
 window.__definirCena = definirCena;  // usado por tools/capturar.py
 
+// plataforma elevatória: perto da porta dela (lado do hall), aperte E (ou toque no aviso) para subir/descer
+const pertoPlataforma = () => modo === 'passear' && P.x > 7.2 && P.x < 8.0 && P.z > 8.3 && P.z < 9.8;
+let avisoPlat = false;
+function usarPlataforma() {
+  if (!pertoPlataforma()) return;
+  const sobe = P.pe < 2; P.x = 7.6; P.z = 9.0; P.pe = sobe ? U : 0; P.vy = 0;
+  mostrarAviso(sobe ? 'Plataforma: pavimento superior' : 'Plataforma: térreo', 2000);
+}
+
 // ---------- HUD
 const hud = $('cenas');
 Object.entries(CENAS).forEach(([id, c]) => {
@@ -151,6 +160,7 @@ sel.onchange = () => {
 
 // fonte do modelo: interno x SketchUp
 const selModelo = $('modelo'), aviso = $('aviso');
+aviso.addEventListener('click', () => usarPlataforma());
 function mostrarAviso(t, ms = 4000) { aviso.textContent = t; aviso.style.display = 'block'; clearTimeout(mostrarAviso.t); if (ms) mostrarAviso.t = setTimeout(() => aviso.style.display = 'none', ms); }
 function usarModelo(qual) {
   const skp = qual === 'skp' && importado;
@@ -183,7 +193,7 @@ addEventListener('drop', async e => {
 
 // ---------- controles
 const keys = {};
-addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'KeyL') $('bLab').click(); if (e.code.startsWith('Arrow') && document.activeElement?.tagName !== 'SELECT') e.preventDefault(); });
+addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'KeyL') $('bLab').click(); if (e.code === 'KeyE') usarPlataforma(); if (e.code.startsWith('Arrow') && document.activeElement?.tagName !== 'SELECT') e.preventDefault(); });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 addEventListener('keyup', e => { keys[e.code] = false; });
 start.addEventListener('click', () => {
@@ -289,6 +299,8 @@ function passo(dt) {
     camera.lookAt(a);
     if (camera.fov !== 50) { camera.fov = 50; camera.updateProjectionMatrix(); }
   }
+  const perto = pertoPlataforma();
+  if (perto !== avisoPlat) { avisoPlat = perto; if (perto) mostrarAviso(touch ? 'Toque aqui para usar a plataforma elevatória' : 'Aperte E para usar a plataforma elevatória', 0); else aviso.style.display = 'none'; }
   const fl = (modo === 'passear' ? P.pe > 2 : cena === 'planta-superior') ? 'U' : 'G';
   if (!semUI) { drawMap(fl); ondeEstou(fl); }
 }

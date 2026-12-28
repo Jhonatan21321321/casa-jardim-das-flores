@@ -60,7 +60,10 @@ export function construir(grupo) {
   // guarda-corpos
   secaoAtual('Guarda-corpos');
   ironRail('z', 1.65, 5.1, 8.9, y0); ironRail('x', 5.1, 1.65, 6.0, y0); ironRail('z', 6.0, 5.1, 7.0, y0);
-  rail('z', 7.17, 8.2, 15.85, y0);
+  rail('z', 7.17, 9.84, 15.85, y0);
+  // patamar da plataforma elevatória no superior (liga a circulação à porta da plataforma)
+  B(7.17, 8.25, 8.0, 9.84, U - .15, U, '#ecebe8', 's'); floorRect(7.17, 8.25, 8.0, 9.84, U + .006, MAT.piso);
+  rail('x', 9.84, 7.17, 8.0, y0);
   rail('z', 1.65, 22.45, 23.5, y0); rail('x', 23.5, 1.65, 5.0, y0); rail('z', 5.0, 23.5, 26.0, y0); rail('x', 26.0, 5.0, 9.9, y0); rail('z', 9.9, 23.6, 26.0, y0);
   const b = U;
   // ---- Varanda 1

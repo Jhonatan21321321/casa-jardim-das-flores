@@ -50,19 +50,38 @@ export function construir(grupo) {
   secaoAtual('Gourmet: mureta + cobogó');
   B(4.95, 25.73, 9.9, 25.88, 0, 1.2, CORES.EXT, 's');
   { const g = new THREE.PlaneGeometry(4.95, 1.4), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 4.95 / .5, uv.getY(i) * 1.4 / .5); const m = new THREE.Mesh(g, MAT.cobogo); m.position.set(7.425, 1.9, -25.8); m.castShadow = true; grupo.add(m); addSolid(4.95, 25.75, 9.9, 25.85, 1.2, 2.6, false); }
-  // ---- escada em U (18 degraus)
+  // ---- escada em U (18 degraus) com degraus vazados (espelho aberto) e vão livre embaixo
   secaoAtual('Escada em U');
-  const h = U / 18, SW = LWOOD;
-  for (let i = 1; i <= 4; i++) B(8.0 + (i - 1) * .235, 9.84, 8.0 + i * .235, 10.79, 0, i * h, SW, 's');
-  B(8.94, 9.84, 9.9, 10.79, 0, 4 * h, SW, 's');
-  for (let i = 5; i <= 11; i++) { const z2 = 9.84 - (i - 5) * .234; B(8.94, z2 - .234, 9.9, z2, 0, i * h, SW, 's'); }
-  B(8.94, 7.1, 9.9, 8.2, 0, 11 * h, SW, 's');
-  for (let i = 12; i <= 18; i++) { const x2 = 8.94 - (i - 12) * .253; B(x2 - .253, 7.1, x2, 8.2, 0, i * h, SW, 's'); }
-  B(8.0, 8.2, 8.94, 9.84, 0, U + 1.0, WALL, 's');           // núcleo da escada
+  const h = U / 18, SW = LWOOD, ESP = .06;                    // ESP = espessura do degrau
+  const degrau = (x1, z1, x2, z2, topo) => B(x1, z1, x2, z2, topo - ESP, topo, SW, 's');
+  for (let i = 1; i <= 4; i++) degrau(8.0 + (i - 1) * .235, 9.84, 8.0 + i * .235, 10.79, i * h);
+  degrau(8.94, 9.84, 9.9, 10.79, 4 * h);
+  for (let i = 5; i <= 11; i++) { const z2 = 9.84 - (i - 5) * .234; degrau(8.94, z2 - .234, 9.9, z2, i * h); }
+  degrau(8.94, 7.1, 9.9, 8.2, 11 * h);
+  for (let i = 12; i <= 18; i++) { const x2 = 8.94 - (i - 12) * .253; degrau(x2 - .253, 7.1, x2, 8.2, i * h); }
+  // longarinas (vigas metálicas pretas que sustentam os degraus)
+  B(8.0, 10.74, 8.94, 10.79, 0, .04, '#222', 'x');
+  for (let i = 1; i <= 4; i++) B(8.0 + (i - 1) * .235, 10.73, 8.0 + i * .235, 10.79, i * h - ESP - .12, i * h - ESP, '#222', 'x');
+  for (let i = 5; i <= 11; i++) { const z2 = 9.84 - (i - 5) * .234; B(8.94, z2 - .234, 9.0, z2, i * h - ESP - .12, i * h - ESP, '#222', 'x'); }
+  for (let i = 12; i <= 18; i++) { const x2 = 8.94 - (i - 12) * .253; B(x2 - .253, 8.14, x2, 8.2, i * h - ESP - .12, i * h - ESP, '#222', 'x'); }
   for (let i = 1; i <= 4; i++) rail('x', 10.79, 8.0 + (i - 1) * .235, 8.0 + i * .235, i * h, 1.0, false);
   rail('x', 10.79, 8.94, 9.9, 4 * h, 1.0, false); addSolid(8.0, 10.74, 9.9, 10.84, 0, 4.9, false);
   for (let i = 15; i <= 18; i++) { const x2 = Math.min(8.0, 8.94 - (i - 12) * .253); rail('x', 8.2, x2 - .253, x2, i * h, 1.0, false); }
   addSolid(7.17, 8.15, 8.0, 8.25, 0, 4.9, false);
+  // ---- plataforma elevatória no meio da escada (caixa de vidro com estrutura preta; porta do lado do hall)
+  secaoAtual('Plataforma elevatória');
+  {
+    const x1 = 8.02, x2 = 8.92, z1 = 8.22, z2 = 9.82, topo = U + 2.3, PRETO = M('#1b1b1d', {metalness: .6, roughness: .35});
+    for (const [x, z] of [[x1, z1], [x2, z1], [x1, z2], [x2, z2]]) B(x - .03, z - .03, x + .03, z + .03, 0, topo, PRETO, 'x');
+    B(x1 - .03, z1 - .03, x2 + .03, z2 + .03, topo - .08, topo, PRETO, 'x');                 // tampa
+    for (const y of [0, U]) B(x1 - .03, z1 - .03, x2 + .03, z2 + .03, y + 2.2, y + 2.26, PRETO, 'x');  // travessas das portas
+    box(x1, z1 - .01, x2, z1 + .01, 0, topo, MAT.vidro, 'x'); box(x1, z2 - .01, x2, z2 + .01, 0, topo, MAT.vidro, 'x');
+    box(x2 - .01, z1, x2 + .01, z2, 0, topo, MAT.vidro, 'x'); box(x1 - .01, z1, x1 + .01, z2, 0, topo, MAT.vidro, 'x');
+    B(x1 + .02, z1 + .02, x2 - .02, z2 - .02, .01, .07, '#6d6d70', 'x');                     // piso da plataforma
+    B(x1 + .05, z2 - .09, x1 + .25, z2 - .05, 1.0, 1.25, '#2a2a2c', 'x');                    // botoeira
+    for (const y of [0, U]) B(x1 - .035, z1 + .25, x1 - .02, z2 - .25, y + .02, y + 2.18, PRETO, 'x'); // marcos das portas
+    addSolid(8.0, 8.2, 8.94, 9.84, 0, topo, false);
+  }
   // ---- Garagem
   secaoAtual('Garagem');
   car(3.3, 5.5, 9.9);
