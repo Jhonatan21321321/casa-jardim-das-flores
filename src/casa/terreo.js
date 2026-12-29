@@ -47,10 +47,10 @@ export function construir(grupo) {
   [[6.9, 5.6], [8.7, 5.6], [7.8, 6.5]].forEach(([x, z]) => cyl(x, z, .07, 6.73, 6.75, MAT.led, 16));
   { const l = new THREE.PointLight('#ffe2b8', .5, 9, 2); l.position.set(7.8, 5.5, -5.6); grupo.add(l); }
   B(2.2, 6.4, 5.4, 6.43, 3.585, 3.6, MAT.led, 'x'); B(2.2, 8.4, 5.4, 8.43, 3.585, 3.6, MAT.led, 'x');
-  // gourmet: mureta + cobogó
-  secaoAtual('Gourmet: mureta + cobogó');
+  // gourmet: mureta
+  secaoAtual('Gourmet: mureta');
   B(4.95, 25.73, 9.9, 25.88, 0, 1.2, CORES.EXT, 's');
-  { const g = new THREE.PlaneGeometry(4.95, 1.4), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 4.95 / .5, uv.getY(i) * 1.4 / .5); const m = new THREE.Mesh(g, MAT.cobogo); m.position.set(7.425, 1.9, -25.8); m.castShadow = true; grupo.add(m); addSolid(4.95, 25.75, 9.9, 25.85, 1.2, 2.6, false); }
+  // sem cobogó: só a mureta, com vista livre para os fundos
   // ---- escada em U (18 degraus) com degraus vazados (espelho aberto) e vão livre embaixo
   secaoAtual('Escada em U');
   const h = U / 18, SW = LWOOD, ESP = .06;                    // ESP = espessura do degrau
