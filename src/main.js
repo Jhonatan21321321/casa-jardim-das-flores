@@ -226,7 +226,7 @@ canvas.addEventListener('pointerdown', e => {
   pts.set(e.pointerId, [e.clientX, e.clientY]);
   if (document.pointerLockElement === canvas) return;
   const jr = joy.getBoundingClientRect();
-  if (modo === 'passear' && touch && e.clientX < jr.right + 40 && e.clientY > jr.top - 40) { joyId = e.pointerId; moveJoy(e); return; }
+  if (modo === 'passear' && touch && e.clientX < jr.right + 40 && e.clientY > jr.top - 40) { if (joyId === null) { joyId = e.pointerId; try { canvas.setPointerCapture(e.pointerId); } catch (x) {} moveJoy(e); } return; }
   drag = {id: e.pointerId, x: e.clientX, y: e.clientY, b: e.button}; canvas.setPointerCapture(e.pointerId);
 });
 canvas.addEventListener('pointermove', e => {
@@ -243,7 +243,12 @@ canvas.addEventListener('pointermove', e => {
 });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 const solta = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (e.pointerId === joyId) { joyId = null; joyV = [0, 0]; knob.style.transform = ''; } if (drag && drag.id === e.pointerId) drag = null; };
-canvas.addEventListener('pointerup', solta); canvas.addEventListener('pointercancel', solta);
+canvas.addEventListener('pointerup', solta); canvas.addEventListener('pointercancel', solta); canvas.addEventListener('lostpointercapture', solta);
+// o próprio joystick recebe o toque (antes o toque em cima dele não chegava ao canvas e ele "travava")
+joy.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (joyId !== null && joyId !== e.pointerId) return; joyId = e.pointerId; try { joy.setPointerCapture(e.pointerId); } catch (x) {} moveJoy(e); });
+joy.addEventListener('pointermove', e => { if (e.pointerId === joyId) { e.preventDefault(); moveJoy(e); } });
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => joy.addEventListener(t, e => { if (e.pointerId === joyId) { joyId = null; joyV = [0, 0]; knob.style.transform = ''; } }));
+addEventListener('blur', () => { joyId = null; joyV = [0, 0]; knob.style.transform = ''; });
 canvas.addEventListener('wheel', e => { if (modo === 'orbita') { orb.r = Math.max(6, Math.min(90, orb.r * (1 + e.deltaY * .001))); e.preventDefault(); } }, {passive: false});
 
 // ---------- minimapa e "onde estou"
