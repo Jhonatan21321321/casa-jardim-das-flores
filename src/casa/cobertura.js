@@ -11,19 +11,18 @@ export function construir(grupo) {
   B(1.05, 4.5, 9.95, 4.65, 6.92, 7.3, CORES.CREAM); B(1.05, 26.45, 9.95, 26.6, 6.92, 7.3, CORES.CREAM);
   B(1.05, 4.5, 1.2, 26.6, 6.92, 7.3, CORES.CREAM);
   B(9.8, 4.5, 9.95, 19.86, 6.92, 7.3, CORES.CREAM); B(9.8, 21.54, 9.95, 26.6, 6.92, 7.3, CORES.CREAM);   // platibanda aberta no vão do jardim
-  // ---- vão do jardim de inverno: mureta de 1,10 m com rufo e brise fixo de alumínio grafite por cima
+  // ---- vão do jardim de inverno: borda baixa na altura da platibanda e brise fixo grafite embutido no vão (sem caixa elevada)
   secaoAtual('Brise do jardim de inverno');
   {
-    const MUR = MAT.reboco || M(CORES.CREAM), RUFO = M('#a9adb1', {metalness: .7, roughness: .35}), GRAF = M('#3a3d40', {metalness: .6, roughness: .45});
-    const t0 = 6.92, t1 = t0 + 1.1;
-    B(7.81, 19.86, 7.95, 21.54, t0, t1, MUR, 'n'); B(7.81, 19.86, 9.95, 20.0, t0, t1, MUR, 'n'); B(7.81, 21.4, 9.95, 21.54, t0, t1, MUR, 'n');
-    B(7.78, 19.83, 7.98, 21.57, t1, t1 + .02, RUFO, 'x'); B(7.78, 19.83, 9.98, 20.03, t1, t1 + .02, RUFO, 'x'); B(7.78, 21.37, 9.98, 21.57, t1, t1 + .02, RUFO, 'x');
-    const y = t1 + .1;                                                       // aletas logo acima do rufo
-    B(7.81, 19.86, 9.95, 19.92, y - .05, y + .05, GRAF, 'x'); B(7.81, 21.48, 9.95, 21.54, y - .05, y + .05, GRAF, 'x');   // quadro
-    B(7.81, 19.86, 7.87, 21.54, y - .05, y + .05, GRAF, 'x'); B(9.89, 19.86, 9.95, 21.54, y - .05, y + .05, GRAF, 'x');
-    for (let x = 8.0; x <= 9.8; x += .2) {                                   // aletas de 15 cm a 45°, espaçadas
-      const a = new THREE.Mesh(new THREE.BoxGeometry(.15, .012, 21.48 - 19.92), GRAF);
-      a.position.set(x, y, -(19.92 + 21.48) / 2); a.rotation.z = Math.PI / 4; a.castShadow = a.receiveShadow = true; a.name = 'Brise do jardim de inverno'; grupo.add(a);
+    const BORDA = M(CORES.CREAM), RUFO = M('#a9adb1', {metalness: .7, roughness: .35}), GRAF = M('#3a3d40', {metalness: .6, roughness: .45});
+    const t0 = 6.92, t1 = 7.3;                                               // mesma altura da platibanda
+    B(7.81, 19.86, 7.95, 21.54, t0, t1, BORDA, 'n'); B(7.81, 19.86, 9.8, 20.0, t0, t1, BORDA, 'n'); B(7.81, 21.4, 9.8, 21.54, t0, t1, BORDA, 'n');
+    B(7.79, 19.84, 7.97, 21.56, t1, t1 + .015, RUFO, 'x'); B(7.79, 19.84, 9.95, 20.02, t1, t1 + .015, RUFO, 'x'); B(7.79, 21.38, 9.95, 21.56, t1, t1 + .015, RUFO, 'x');
+    const y = t1 - .1;                                                       // aletas rentes ao topo da borda
+    B(7.95, 20.0, 9.95, 20.04, y - .05, y + .05, GRAF, 'x'); B(7.95, 21.36, 9.95, 21.4, y - .05, y + .05, GRAF, 'x');   // perfis de apoio
+    for (let x = 8.07; x <= 9.85; x += .18) {                                // aletas de 15 cm a 45°, espaçadas
+      const a = new THREE.Mesh(new THREE.BoxGeometry(.15, .012, 21.36 - 20.04), GRAF);
+      a.position.set(x, y, -(20.04 + 21.36) / 2); a.rotation.z = Math.PI / 4; a.castShadow = a.receiveShadow = true; a.name = 'Brise do jardim de inverno'; grupo.add(a);
     }
   }
   secaoAtual('Cobertura');

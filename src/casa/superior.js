@@ -58,7 +58,7 @@ export function construir(grupo) {
   wall('x', 15.85, 7.17, 9.9, U - .15, y1, [], null, 'U');
   wall('z', 7.95, 20.0, 21.4, y0, y1, [], null, 'U');
   wall('x', 21.4, 7.95, 9.9, y0, y1, [D(8.2, 9.7, 2.1)], null, 'U');            // porta de correr de vidro do banheiro 2 para o jardim
-  wall('x', 23.6, 5.95, 9.9, y0, y1, [W(7.1, 8.5, 1.1, 2.1)], '+z', 'U');   // janela do banheiro 2 afastada da chaminé
+  wall('x', 23.6, 5.95, 9.9, y0, y1, [W(7.1, 8.5, 1.75, 2.35)], '+z', 'U');   // janela alta do banheiro 2 (privacidade), afastada da chaminé
   // guarda-corpos
   secaoAtual('Guarda-corpos');
   ironRail('z', 1.65, 5.1, 8.9, y0); ironRail('x', 5.1, 1.65, 6.0, y0); ironRail('z', 6.0, 5.1, 7.0, y0);
