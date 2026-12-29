@@ -11,6 +11,7 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {SSAOPass} from 'three/addons/postprocessing/SSAOPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {Sky} from 'three/addons/objects/Sky.js';
+import {iniciarObra} from './obra.js';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -191,9 +192,12 @@ addEventListener('drop', async e => {
   } catch (err) { mostrarAviso(err.message, 8000); }
 });
 
+// ---------- aba Obra (orçamento e acompanhamento da parte cinza)
+const obra = semUI ? null : iniciarObra({scene, camera, canvas, mapWalls, labels, definirCena, atualizarRotulos, getCena: () => cena, getModo: () => modo});
+
 // ---------- controles
 const keys = {};
-addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'KeyL') $('bLab').click(); if (e.code === 'KeyE') usarPlataforma(); if (e.code.startsWith('Arrow') && document.activeElement?.tagName !== 'SELECT') e.preventDefault(); });
+addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea,[contenteditable]')) return; keys[e.code] = true; if (e.code === 'KeyL') $('bLab').click(); if (e.code === 'KeyE') usarPlataforma(); if (e.code.startsWith('Arrow') && document.activeElement?.tagName !== 'SELECT') e.preventDefault(); });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 addEventListener('keyup', e => { keys[e.code] = false; });
 start.addEventListener('click', () => {
@@ -303,6 +307,7 @@ function passo(dt) {
   if (perto !== avisoPlat) { avisoPlat = perto; if (perto) mostrarAviso(touch ? 'Toque aqui para usar a plataforma elevatória' : 'Aperte E para usar a plataforma elevatória', 0); else aviso.style.display = 'none'; }
   const fl = (modo === 'passear' ? P.pe > 2 : cena === 'planta-superior') ? 'U' : 'G';
   if (!semUI) { drawMap(fl); ondeEstou(fl); }
+  if (obra) obra.quadro();
 }
 function loop() {
   const dt = Math.min(clock.getDelta(), .05); passo(dt); desenhar();

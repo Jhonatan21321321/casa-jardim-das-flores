@@ -18,3 +18,4 @@
 - Superior: da circulação há UMA porta para um pequeno hall; dele saem, nas laterais, as portas do dormitório 1 e do dormitório 2 e, ao centro, a do banheiro 1.
 - Área descoberta do superior (entre banheiro 2 e lavanderia) é um jardim de inverno sem laje em cima: a lavanderia tem janela sobre o tanque para ele e o banheiro 2 tem porta de correr de vidro (1,50 x 2,10) ao lado da banheira.
 - A área gourmet não tem cobogó: só a mureta de 1,20 m voltada para os fundos.
+- Botão **Obra**: orçamento da parte cinza (preço por m² editável, fator por ambiente, reserva), etapas com prazo, medição e pagamentos, quantitativos e relatório. Fica em src/obra.js (interface) e src/obra-calculo.js (cálculos testados em tests/obra.test.mjs). Os destaques no 3D só aparecem com a aba aberta e não mudam o desenho.

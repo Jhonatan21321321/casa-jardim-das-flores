@@ -64,7 +64,7 @@ function wallMat(ext) {
 // ops: vãos D(início, fim, altura) para portas e W(início, fim, peitoril, altura) para janelas
 export function wall(ax, c, a, b, y0, y1, ops = [], ext = null, fl = 'G') {
   const m = wallMat(ext);
-  mapWalls.push({ax, c, a, b, ops, fl});
+  mapWalls.push({ax, c, a, b, ops, fl, y0, y1});
   const halfT = T / 2;
   // caixa no sistema da parede: s..e ao longo da parede, d1..d2 = profundidade a partir do eixo da parede
   const peca = (s, e, d1, d2, ya, yb, mm, f) => {
