@@ -82,6 +82,7 @@ export function wall(ax, c, a, b, y0, y1, ops = [], ext = null, fl = 'G') {
     if (sill > 0) seg(o.s, o.e, y0, y0 + sill);
     seg(o.s, o.e, y0 + head, y1);
     if (o.w) seg(o.s, o.e, y0 + sill, y0 + head, MAT.vidro, 'sx');
+    else if (o.vazio) { /* vão aberto: sem vidro e sem batente */ }
     else {
       // porta: batentes de madeira escura (7 cm) nos dois lados e em cima, saltando 1 cm das faces da parede
       peca(o.s, o.s + bw, -halfT - .01, halfT + .01, y0, y0 + head, batente, 'x');
@@ -110,6 +111,8 @@ export function wall(ax, c, a, b, y0, y1, ops = [], ext = null, fl = 'G') {
 }
 export const D = (s, e, h = 2.1) => ({s, e, h});
 export const W = (s, e, sill, h) => ({s, e, sill, h, w: true});
+// vão aberto (sem vidro nem batente), ex.: abertura do jardim de inverno na fachada
+export const V = (s, e, sill, h) => ({s, e, sill, h, vazio: true});
 
 export function rail(ax, c, a, b, y0, h = 1.1, collide = true) {
   if (ax === 'x') { box(a, c - .03, b, c + .03, y0, y0 + h, MAT.vidro, 'x'); B(a, c - .04, b, c + .04, y0 + h - .04, y0 + h, '#222', 'x'); }

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {U, LOTE} from '../config.js';
 import {M, MAT, CORES} from '../materiais.js';
-import {secaoAtual, addSolid, box, B, cyl, sph, floorRect, vPlane, wall, D, W, rail, ironRail, sofa, bed, table, chair, stool, plant, wardrobe, desk, officeChair,
+import {secaoAtual, addSolid, box, B, cyl, sph, floorRect, vPlane, wall, D, W, V, rail, ironRail, sofa, bed, table, chair, stool, plant, wardrobe, desk, officeChair,
   toilet, sinkCab, mirror, shower, rug, pendant, frame, tree, cypress, flowers, car, luz, WALL, WOOD, LWOOD, DARK, WHITE} from '../construtores.js';
 
 export function construir(grupo) {
@@ -41,7 +41,9 @@ export function construir(grupo) {
   addSolid(1.72, 5.18, 2.0, 5.46, U, 6.75, false);
   B(1.48, 4.92, 6.0, 5.1, 3.2, 3.9, CORES.CREAM, 's'); B(1.48, 4.92, 1.62, 11.0, 3.2, 3.9, CORES.CREAM);
   B(5.5, 6.9, 5.6, 6.95, y0 + 1.6, y0 + 1.95, MAT.arandela, 'x');
-  wall('z', 9.9, 7.0, 23.6, y0, y1, [], '+x', 'U');
+  // vão aberto na fachada lateral sobre o jardim de inverno (peitoril de 1,10 m, sem vidro, até a laje)
+  wall('z', 9.9, 7.0, 23.6, y0, y1, [V(20.07, 21.33, 1.1, y1 - y0)], '+x', 'U');
+  B(9.8, 20.07, 10.0, 21.33, y0 + 1.1, y0 + 1.125, M('#a9adb1', {metalness: .7, roughness: .35}), 'x');   // rufo do peitoril
   // uma porta só da circulação para o hall dos dormitórios; dele saem dormitório 1, dormitório 2 e banheiro 1
   wall('z', 5.95, 8.9, 23.6, y0, y1, [D(12.15, 12.95), D(17.1, 17.9), D(18.6, 19.6), D(20.3, 21.0)], null, 'U');
   wall('x', 11.85, 1.65, 5.95, y0, y1, [D(5.1, 5.88)], null, 'U');
@@ -56,7 +58,7 @@ export function construir(grupo) {
   wall('x', 15.85, 7.17, 9.9, U - .15, y1, [], null, 'U');
   wall('z', 7.95, 20.0, 21.4, y0, y1, [], null, 'U');
   wall('x', 21.4, 7.95, 9.9, y0, y1, [D(8.2, 9.7, 2.1)], null, 'U');            // porta de correr de vidro do banheiro 2 para o jardim
-  wall('x', 23.6, 5.95, 9.9, y0, y1, [W(8.3, 9.7, 1.1, 2.1)], '+z', 'U');
+  wall('x', 23.6, 5.95, 9.9, y0, y1, [W(7.1, 8.5, 1.1, 2.1)], '+z', 'U');   // janela do banheiro 2 afastada da chaminé
   // guarda-corpos
   secaoAtual('Guarda-corpos');
   ironRail('z', 1.65, 5.1, 8.9, y0); ironRail('x', 5.1, 1.65, 6.0, y0); ironRail('z', 6.0, 5.1, 7.0, y0);

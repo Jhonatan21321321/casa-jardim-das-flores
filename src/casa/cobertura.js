@@ -9,7 +9,24 @@ export function construir(grupo) {
   // laje com vão aberto sobre o jardim de inverno (área descoberta x 7.95–9.9, z 20.0–21.4)
   [[1.05, 4.5, 9.95, 20.0], [1.05, 21.4, 9.95, 26.6], [1.05, 20.0, 7.95, 21.4]].forEach(r => B(r[0], r[1], r[2], r[3], 6.75, 6.92, '#e4e2de', 's'));
   B(1.05, 4.5, 9.95, 4.65, 6.92, 7.3, CORES.CREAM); B(1.05, 26.45, 9.95, 26.6, 6.92, 7.3, CORES.CREAM);
-  B(1.05, 4.5, 1.2, 26.6, 6.92, 7.3, CORES.CREAM); B(9.8, 4.5, 9.95, 26.6, 6.92, 7.3, CORES.CREAM);
+  B(1.05, 4.5, 1.2, 26.6, 6.92, 7.3, CORES.CREAM);
+  B(9.8, 4.5, 9.95, 19.86, 6.92, 7.3, CORES.CREAM); B(9.8, 21.54, 9.95, 26.6, 6.92, 7.3, CORES.CREAM);   // platibanda aberta no vão do jardim
+  // ---- vão do jardim de inverno: mureta de 1,10 m com rufo e brise fixo de alumínio grafite por cima
+  secaoAtual('Brise do jardim de inverno');
+  {
+    const MUR = MAT.reboco || M(CORES.CREAM), RUFO = M('#a9adb1', {metalness: .7, roughness: .35}), GRAF = M('#3a3d40', {metalness: .6, roughness: .45});
+    const t0 = 6.92, t1 = t0 + 1.1;
+    B(7.81, 19.86, 7.95, 21.54, t0, t1, MUR, 'n'); B(7.81, 19.86, 9.95, 20.0, t0, t1, MUR, 'n'); B(7.81, 21.4, 9.95, 21.54, t0, t1, MUR, 'n');
+    B(7.78, 19.83, 7.98, 21.57, t1, t1 + .02, RUFO, 'x'); B(7.78, 19.83, 9.98, 20.03, t1, t1 + .02, RUFO, 'x'); B(7.78, 21.37, 9.98, 21.57, t1, t1 + .02, RUFO, 'x');
+    const y = t1 + .1;                                                       // aletas logo acima do rufo
+    B(7.81, 19.86, 9.95, 19.92, y - .05, y + .05, GRAF, 'x'); B(7.81, 21.48, 9.95, 21.54, y - .05, y + .05, GRAF, 'x');   // quadro
+    B(7.81, 19.86, 7.87, 21.54, y - .05, y + .05, GRAF, 'x'); B(9.89, 19.86, 9.95, 21.54, y - .05, y + .05, GRAF, 'x');
+    for (let x = 8.0; x <= 9.8; x += .2) {                                   // aletas de 15 cm a 45°, espaçadas
+      const a = new THREE.Mesh(new THREE.BoxGeometry(.15, .012, 21.48 - 19.92), GRAF);
+      a.position.set(x, y, -(19.92 + 21.48) / 2); a.rotation.z = Math.PI / 4; a.castShadow = a.receiveShadow = true; a.name = 'Brise do jardim de inverno'; grupo.add(a);
+    }
+  }
+  secaoAtual('Cobertura');
   // cornija escalonada do volume esquerdo
   secaoAtual('Cornija escalonada do volume esquerdo');
   B(.97, 4.42, 5.6, 4.62, 6.6, 6.98, CORES.CREAM2); B(.97, 4.42, 1.17, 26.68, 6.6, 6.98, CORES.CREAM2);

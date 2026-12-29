@@ -163,7 +163,16 @@ export function construir(grupo) {
   B(8.05, 23.9, 8.45, 24.3, 1.195, 1.205, '#9aa1a6', 'x');
   B(9.25, 23.1, 9.85, 25.55, 0, .86, '#4a4a4d', 'n'); B(9.22, 23.08, 9.85, 25.57, .86, .9, '#e3e0da');
   B(9.3, 23.8, 9.85, 24.8, .9, 1.5, '#a5543b', 'n'); B(9.35, 23.85, 9.8, 24.75, 1.0, 1.35, '#1c1c1c', 'x');
-  B(9.38, 23.9, 9.85, 24.7, 1.85, 3.6, '#a5543b');
+  // chaminé da churrasqueira: sobe pela varanda do superior e sai acima da laje de cobertura
+  secaoAtual('Chaminé da churrasqueira');
+  B(9.38, 23.9, 9.85, 24.7, 1.85, 8.25, '#a5543b', 'n');
+  B(9.43, 23.95, 9.8, 24.65, 8.25, 8.26, '#1c1c1c', 'x');
+  {
+    const GRAF = M('#3a3d40', {metalness: .6, roughness: .45});
+    [[9.36, 23.88], [9.83, 23.88], [9.36, 24.68], [9.83, 24.68]].forEach(([x, z]) => B(x - .02, z - .02, x + .02, z + .02, 8.25, 8.5, GRAF, 'x'));
+    B(9.26, 23.78, 9.97, 24.82, 8.5, 8.56, GRAF, 'x');                                       // chapéu
+  }
+  secaoAtual('Área gourmet');
   table(6.0, 23.0, 6.9, 25.0, 0, .76, '#6e4b2e');
   [23.4, 24.0, 24.6].forEach(z => { chair(5.62, z, 'e', 0, '#3b3b3d'); chair(7.28, z, 'w', 0, '#3b3b3d'); });
   [23.6, 24.4].forEach(z => pendant(6.45, z, 2.4, .2, '#d6a24a'));
