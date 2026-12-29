@@ -4,5 +4,11 @@
     "data": "29/12/2026 14:04",
     "render": "renders/blender-fachada-20261229-140322.png",
     "nota": "Blender Cycles · 48 amostras"
+  },
+  {
+    "cena": "casa-completa",
+    "data": "29/12/2026 14:44",
+    "render": "renders/blender-casa-completa-20261229-144135.png",
+    "nota": "Blender Cycles · 128 amostras"
   }
 ]
