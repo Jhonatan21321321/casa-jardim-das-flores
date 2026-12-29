@@ -35,10 +35,11 @@ const ESTILO = `
 #obra .bloco{background:rgba(255,255,255,.05);border-radius:12px;padding:10px 12px;margin-bottom:10px}
 #obra .bloco h3{font-size:13px;margin:0 0 6px;font-weight:600;opacity:.9}
 #obra .niveis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-#obra .niveis label,#obra .linha2 label,#obra .campos label{font-size:11.5px;opacity:.85;display:flex;flex-direction:column;gap:2px}
+#obra .niveis label,#obra .linha2 label,#obra .campos label{font-size:12px;color:#e6e2da;display:flex;flex-direction:column;gap:2px}
 #obra .linha2{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;margin-top:8px;align-items:end}
 #obra input,#obra select,#obra textarea{font:inherit;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:5px 8px;min-height:32px;width:100%}
-#obra select option{background:#1d2126}
+#obra,#obraPop{color-scheme:light dark}
+#obra select option,#obraPop select option{background:#ffffff;color:#1d1f22}
 #obra input[type=number],#obra input.n{text-align:right}
 #obra input:disabled{opacity:.55}
 #obra textarea{min-height:70px;resize:vertical}
@@ -64,12 +65,13 @@ const ESTILO = `
 #obra .grupo select{width:auto;min-height:28px;font-size:12px;padding:2px 6px}
 #obra .it{background:rgba(255,255,255,.04);border-radius:12px;padding:8px 10px;margin-bottom:6px;border:1px solid transparent;cursor:pointer}
 #obra .it.on{border-color:rgba(255,207,122,.8);background:rgba(224,164,88,.12)}
-#obra .it.fora{opacity:.55}
+#obra .it.fora{opacity:.6}
+#obra .it.fora .t span{color:#b9b4ab}
 #obra .it .t{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 #obra .it .t span{white-space:nowrap;color:var(--acc);font-weight:700}
-#obra .it .campos{grid-template-columns:1fr .9fr 1.25fr 1fr auto}
+#obra .it .campos{grid-template-columns:.9fr 1.7fr 1fr auto}
 #obra .it .campos button{min-height:30px;padding:0 9px;align-self:end}
-#obra .it small{display:block;opacity:.65;font-size:11.5px}
+#obra .it small{display:block;color:#cfcac0;font-size:12px}
 #obra .tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.1);margin-left:4px;opacity:.85;font-weight:400}
 #obra .tag.ed{background:rgba(224,164,88,.25)}
 #obra .gantt{position:relative;height:6px;background:rgba(255,255,255,.07);border-radius:3px;margin-top:4px}
@@ -92,6 +94,21 @@ const ESTILO = `
 #obra .form label{font-size:11.5px;opacity:.85;display:flex;flex-direction:column;gap:2px}
 #obra .form .l2{grid-column:1/-1}
 body.obra-aberta #map{display:none}
+#obraPop{position:fixed;z-index:14;width:270px;background:rgba(18,22,26,.97);border:1px solid rgba(224,164,88,.6);border-radius:14px;padding:11px 12px;font-size:13.5px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#obraPop[hidden]{display:none}
+#obraPop .t{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+#obraPop .t button{min-height:28px;padding:0 9px}
+#obraPop small{display:block;color:#cfcac0;margin:2px 0 8px}
+#obraPop .g{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#obraPop .g button{min-height:40px;font-size:13px;flex-direction:column;justify-content:center;line-height:1.15;padding:4px 6px}
+#obraPop .g button b{font-size:13.5px}
+#obraPop .g button span{font-size:12px;opacity:.85}
+#obraPop .c{display:flex;gap:6px;margin-top:8px}
+#obraPop .c input{flex:1;font:inherit;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:5px 8px;min-height:36px;text-align:right;width:100%}
+#obraPop .c button{min-height:36px}
+#obraPop .on{background:var(--acc);color:#1b1b1b;border-color:var(--acc)}
+#obraPop .rod{display:flex;justify-content:space-between;gap:6px;margin-top:8px;font-size:12.5px}
+#obraPop .rod b{color:var(--acc)}
 #bObra.on{background:var(--acc);color:#1b1b1b;border-color:var(--acc)}
 @media(max-width:700px){#obra{top:auto;left:6px;right:6px;width:auto;height:62vh;bottom:6px}#obra .it .campos{grid-template-columns:1fr 1fr 1fr}}
 `;
@@ -113,6 +130,7 @@ export function iniciarObra(ctx) {
   if (!salvo.etapas || !salvo.etapas.length) st.etapas = ETAPAS_PADRAO.map(e => ({...e}));
   if (salvo.sel && !salvo.itens) { st.itens = {}; Object.entries(salvo.sel).forEach(([id, f]) => { st.itens[id] = {fator: f}; }); delete st.sel; }  // versão anterior
   if (!['itens', 'et', 'qtd', 'cen', 'orc'].includes(st.aba)) st.aba = 'itens';
+  Object.entries(st.itens || {}).forEach(([id, c]) => { if (c.fator === 0 && !(POR_ID.get(id)?.fatorPadrao === 0)) { c.nivel = 'fora'; delete c.fator; } else if (c.fator !== undefined && c.fator !== 0 && c.fator !== 100) delete c.fator; });
   let aberto = false, escolhido = null, destaqueLocal = null, filtro = '', horaSalvo = salvo.salvoEm || '';
 
   const salvar = () => {
@@ -135,15 +153,15 @@ export function iniciarObra(ctx) {
         <h3>Preço por m² de cada nível de dificuldade</h3>
         <div class="niveis">
           <label>Baixa (R$/m²)<input class="n" inputmode="decimal" data-nv="baixa"></label>
-          <label>Moderada (R$/m²)<input class="n" inputmode="decimal" data-nv="moderada"></label>
+          <label>Média (R$/m²)<input class="n" inputmode="decimal" data-nv="moderada"></label>
           <label>Alta (R$/m²)<input class="n" inputmode="decimal" data-nv="alta"></label>
         </div>
         <div class="linha2">
-          <label>Nível da casa inteira<select data-f="nivelCasa"><option value="baixa">Baixa</option><option value="moderada">Moderada</option><option value="alta">Alta</option></select></label>
+          <label>Nível da casa inteira<select data-f="nivelCasa"><option value="baixa">Baixa</option><option value="moderada">Média</option><option value="alta">Alta</option></select></label>
           <label>Reserva p/ imprevistos (%)<input class="n" inputmode="decimal" data-f="reserva"></label>
           <label>Área do projeto (m²)<input class="n" inputmode="decimal" placeholder="opcional" data-f="areaProjeto"></label>
         </div>
-        <div class="bts"><button data-a="aplicarTodos" title="Tira o nível individual de todos os itens e usa o nível da casa inteira (preços personalizados também voltam ao nível da casa)">Aplicar o nível da casa a todos os itens</button></div>
+        <div class="bts"><button data-a="salvarJa">Salvar valores</button><button data-a="aplicarTodos" title="Tira o nível individual de todos os itens e usa o nível da casa inteira (itens marcados como Fora continuam fora)">Aplicar o nível da casa a todos os itens</button></div>
       </div>
       <div class="kpis">
         <div class="kpi"><span>Área construída considerada</span><b data-k="area"></b><i data-k="areaFl"></i></div>
@@ -176,7 +194,7 @@ export function iniciarObra(ctx) {
   function abrir(sim) {
     aberto = sim; pn.hidden = !sim; btn.classList.toggle('on', sim); document.body.classList.toggle('obra-aberta', sim);
     if (sim) { if (ctx.getModo() !== 'orbita' || !ctx.getCena().startsWith('planta')) ctx.definirCena('planta-terreo'); render(); }
-    else { destaqueLocal = null; ctx.atualizarRotulos(); }
+    else { destaqueLocal = null; fecharPop(); ctx.atualizarRotulos(); }
     atualizar3D();
   }
   btn.onclick = () => abrir(!aberto);
@@ -193,25 +211,23 @@ export function iniciarObra(ctx) {
 
   // ---------- aba Itens: lista completa e editável
   function htmlItens() {
-    const opNivel = `<option value="">Nível da casa</option>${['baixa', 'moderada', 'alta', 'custom'].map(n => `<option value="${n}">${NOME_NIVEL[n]}</option>`).join('')}`;
     const card = it => `<div class="it" data-id="${esc(it.id)}">
       <div class="t"><b>${esc(it.nome)}<span class="tag">${TAG[it.tipo] || NOME_FL[it.fl]}</span><span class="tag ed" data-k="ed-${esc(it.id)}" hidden>editado</span></b><span data-k="c-${esc(it.id)}"></span></div>
       ${it.servico ? `<small>${esc(it.servico)}</small>` : ''}
       <div class="campos">
         <label>${it.un}<input class="n" inputmode="decimal" data-q="${esc(it.id)}" placeholder="${numIn(it.qtd)}"></label>
-        <label>Cobra<select data-fator="${esc(it.id)}">${[100, 75, 50, 0].map(f => `<option value="${f}">${f ? f + '%' : 'fora'}</option>`).join('')}</select></label>
-        <label>Dificuldade<select data-nivel="${esc(it.id)}">${opNivel}</select></label>
+        <label>Dificuldade<select data-nivel="${esc(it.id)}">${OPCOES.map(n => `<option value="${n}"></option>`).join('')}</select></label>
         <label>R$/${it.un}<input class="n" inputmode="decimal" data-preco="${esc(it.id)}"></label>
         <button data-reset="${esc(it.id)}" title="Voltar este item ao padrão">↺</button>
       </div></div>`;
     const grupos = Object.keys(GRUPOS).map(g => {
       const lista = ITENS.filter(i => i.grupo === g && (!filtro || i.nome.toLowerCase().includes(filtro)));
       if (!lista.length) return '';
-      return `<div class="grupo"><b>${GRUPOS[g]}</b><select data-gnivel="${g}" aria-label="Nível para todo o grupo"><option value="">nível do grupo…</option>${['baixa', 'moderada', 'alta'].map(n => `<option value="${n}">${NOME_NIVEL[n]}</option>`).join('')}</select><span data-k="g-${g}"></span></div>${lista.map(card).join('')}`;
+      return `<div class="grupo"><b>${GRUPOS[g]}</b><select data-gnivel="${g}" aria-label="Nível para todo o grupo"><option value="">nível do grupo…</option>${['baixa', 'moderada', 'alta', 'fora'].map(n => `<option value="${n}">${NOME_NIVEL[n]}</option>`).join('')}</select><span data-k="g-${g}"></span></div>${lista.map(card).join('')}`;
     }).join('');
     return `<div style="display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap"><input data-a="filtro" placeholder="Filtrar itens (ex.: banheiro, muro)" value="${esc(filtro)}" style="flex:2 1 180px">
         <button data-ver="planta-terreo">Ver térreo</button><button data-ver="planta-superior">Ver superior</button><button data-ver="casa-completa">Ver telhado</button></div>
-      <p class="nota" style="margin-top:0">Clique num cômodo na planta ou na lista. Cada item usa o nível da casa, a menos que você escolha outro; em <b>Personalizado</b> digite o valor que quiser (ex.: 512,50).
+      <p class="nota" style="margin-top:0">Clique num cômodo na planta ou na lista. Clicando no cômodo na planta já aparece a escolha de Baixa, Média, Alta, Personalizado ou Fora. Cada item usa o nível da casa, a menos que você escolha outro; em <b>Personalizado</b> digite o valor que quiser (ex.: 512,50).
       A quantidade pode ser corrigida à mão; ↺ volta o item ao padrão.</p>${grupos}`;
   }
 
@@ -291,9 +307,8 @@ export function iniciarObra(ctx) {
         k('ed-' + l.id).hidden = !l.editado;
         const cf = st.itens[l.id] || {};
         const q = pn.querySelector(`[data-q="${id}"]`); if (document.activeElement !== q) q.value = l.qtdEditada ? numIn(l.qtd) : '';
-        const f = pn.querySelector(`[data-fator="${id}"]`); if (document.activeElement !== f) f.value = String(l.fator);
-        const nv = pn.querySelector(`[data-nivel="${id}"]`); if (document.activeElement !== nv) nv.value = cf.nivel || '';
-        const p = pn.querySelector(`[data-preco="${id}"]`); p.disabled = l.nivel !== 'custom';
+        const nv = pn.querySelector(`[data-nivel="${id}"]`); rotularOpcoes(nv); if (document.activeElement !== nv) nv.value = l.fator ? (cf.nivel && cf.nivel !== 'fora' ? cf.nivel : '') : 'fora';
+        const p = pn.querySelector(`[data-preco="${id}"]`); p.disabled = l.nivel !== 'custom' || !l.fator;
         if (document.activeElement !== p) p.value = l.nivel === 'custom' ? numIn(cf.preco) : numIn(l.preco);
         p.placeholder = l.nivel === 'custom' ? 'digite' : '';
       });
@@ -344,10 +359,9 @@ export function iniciarObra(ctx) {
     else if (d.m) { const id = st.etapas[+d.i].id; st.medicao[id] = {...st.medicao[id], [d.m]: +t.value || 0}; }
     else if (d.s) st.servico[d.s] = lerDec(t.value);
     else if (d.q) { cfg(d.q).qtd = lerDec(t.value); limparCfg(d.q); }
-    else if (d.fator) { cfg(d.fator).fator = +t.value; }
-    else if (d.nivel !== undefined) { if (t.value) cfg(d.nivel).nivel = t.value; else { cfg(d.nivel); delete st.itens[d.nivel].nivel; delete st.itens[d.nivel].preco; limparCfg(d.nivel); } }
+    else if (d.nivel !== undefined) definirNivel(d.nivel, t.value);
     else if (d.preco) { cfg(d.preco).preco = lerDec(t.value); }
-    else if (d.gnivel !== undefined) { if (!t.value) return; ITENS.filter(i => i.grupo === d.gnivel).forEach(i => { cfg(i.id).nivel = t.value; delete st.itens[i.id].preco; }); t.value = ''; }
+    else if (d.gnivel !== undefined) { if (!t.value) return; ITENS.filter(i => i.grupo === d.gnivel).forEach(i => definirNivel(i.id, t.value)); t.value = ''; }
     else if (d.d) st.dados[d.d] = t.value;
     else return;
     salvar(); valores();
@@ -355,14 +369,15 @@ export function iniciarObra(ctx) {
   pn.addEventListener('click', e => {
     const t = e.target.closest('button,.it,.etc'); if (!t) return;
     const a = t.dataset.a;
-    if (a === 'fechar') abrir(false);
+    if (a === 'fechar') { abrir(false); fecharPop(); }
     else if (a === 'orcamento') baixar(`orcamento-obra-${hoje()}.html`, docOrcamento(), 'text/html');
     else if (a === 'relatorio') baixar(`relatorio-obra-${hoje()}.html`, relatorio(), 'text/html');
     else if (a === 'csv') baixar(`obra-${hoje()}.csv`, '\ufeff' + csv(), 'text/csv');
     else if (a === 'backup') baixar(`backup-obra-${hoje()}.json`, JSON.stringify({versao: 2, ...st}, null, 2), 'application/json');
     else if (a === 'importar') k('arquivo').click();
     else if (a === 'limpar') { if (confirm('Apagar tudo o que foi editado (preços, níveis, itens, etapas, medição, pagamentos e dados do orçamento) e voltar aos padrões?')) { Object.keys(st).forEach(x => delete st[x]); Object.assign(st, padrao()); escolhido = null; salvar(); render(); } }
-    else if (a === 'aplicarTodos') { if (confirm('Usar o nível da casa em TODOS os itens? Níveis e preços personalizados de cada item serão removidos (quantidades e fatores ficam).')) { Object.keys(st.itens).forEach(id => { delete st.itens[id].nivel; delete st.itens[id].preco; limparCfg(id); }); salvar(); render(); } }
+    else if (a === 'aplicarTodos') { if (confirm('Usar o nível da casa em TODOS os itens? Níveis e preços personalizados de cada item serão removidos (quantidades e fatores ficam).')) { Object.keys(st.itens).forEach(id => { if (st.itens[id].nivel !== 'fora') { delete st.itens[id].nivel; delete st.itens[id].preco; } limparCfg(id); }); salvar(); render(); } }
+    else if (a === 'salvarJa') { salvar(); t.textContent = '✓ Salvo'; setTimeout(() => { t.textContent = 'Salvar valores'; }, 1500); }
     else if (t.dataset.aba) { st.aba = t.dataset.aba; destaqueLocal = null; salvar(); render(); }
     else if (t.dataset.ver) ctx.definirCena(t.dataset.ver);
     else if (t.dataset.reset) { delete st.itens[t.dataset.reset]; salvar(); valores(); }
@@ -377,6 +392,51 @@ export function iniciarObra(ctx) {
     } catch (x) { alert('Não consegui ler esse backup: ' + x.message); }
     e.target.value = '';
   });
+
+  // ---------- nível de cada item: '' = nível da casa · baixa · moderada (Média) · alta · custom · fora
+  const OPCOES = ['', 'baixa', 'moderada', 'alta', 'custom', 'fora'];
+  const nomeOpcao = n => n === '' ? `Padrão da casa (${NOME_NIVEL[st.nivelCasa]})` : n === 'custom' ? 'Personalizado' : n === 'fora' ? 'Fora (não cobrar)' : `${NOME_NIVEL[n]} · ${brl2(st.niveis[n])}`;
+  function rotularOpcoes(sel) { [...sel.options].forEach(o => { const t = nomeOpcao(o.value); if (o.textContent !== t) o.textContent = t; }); }
+  function definirNivel(id, v, preco) {
+    const it = POR_ID.get(id), c = cfg(id);
+    if (v === 'fora') { c.nivel = 'fora'; delete c.preco; delete c.fator; }
+    else {
+      const comecaFora = (it.fatorPadrao ?? (it.tipo === 'vazio' ? 0 : 100)) === 0;
+      if (comecaFora) c.fator = 100; else delete c.fator;
+      if (v) c.nivel = v; else delete c.nivel;
+      if (v === 'custom') { if (preco !== undefined) c.preco = preco; } else delete c.preco;
+    }
+    limparCfg(id);
+  }
+  // janelinha ao clicar num cômodo na planta
+  const pop = document.createElement('div'); pop.id = 'obraPop'; pop.hidden = true; document.body.appendChild(pop);
+  let popId = null;
+  function fecharPop() { pop.hidden = true; popId = null; }
+  function desenharPop() {
+    if (!popId) return;
+    const l = calc().linhas.find(x => x.id === popId); if (!l) return fecharPop();
+    const cf = st.itens[popId] || {}, atual = !l.fator ? 'fora' : (cf.nivel && cf.nivel !== 'fora' ? cf.nivel : '');
+    const b = n => `<button data-pn="${n}" class="${atual === n || (atual === '' && n === st.nivelCasa) ? 'on' : ''}"><b>${NOME_NIVEL[n]}</b><span>${n === 'fora' ? 'não cobrar' : brl2(st.niveis[n]) + '/m²'}</span></button>`;
+    pop.innerHTML = `<div class="t"><div><b>${esc(l.nome)}</b></div><button data-pa="x" aria-label="Fechar">✕</button></div>
+      <small>${num(l.qtd)} ${l.un} · ${NOME_FL[l.fl]}${atual === '' && l.fator ? ' · usando o nível da casa' : ''}</small>
+      <div class="g">${b('baixa')}${b('moderada')}${b('alta')}${b('fora')}</div>
+      <div class="c"><input inputmode="decimal" data-pc placeholder="Personalizado R$/m²" value="${l.nivel === 'custom' && l.fator ? numIn(cf.preco) : ''}" class="${l.nivel === 'custom' && l.fator ? 'on' : ''}"><button data-pa="custom">Usar</button></div>
+      <div class="rod"><span>${l.fator ? `${brl2(l.preco)}/m² · <b>${brl(l.custo)}</b>` : 'fora do orçamento'}</span><a href="#" data-pa="lista" style="color:var(--acc)">ver na lista</a></div>`;
+  }
+  function abrirPop(id, x, y) {
+    popId = id; desenharPop(); pop.hidden = false;
+    const w = pop.offsetWidth, h = pop.offsetHeight, limX = aberto && innerWidth > 700 ? pn.getBoundingClientRect().left - 8 : innerWidth - 8;
+    pop.style.left = Math.max(8, Math.min(x + 14, limX - w)) + 'px'; pop.style.top = Math.max(8, Math.min(y + 14, innerHeight - h - 8)) + 'px';
+  }
+  pop.addEventListener('click', e => {
+    const t = e.target.closest('[data-pn],[data-pa]'); if (!t || !popId) return; e.preventDefault();
+    if (t.dataset.pn) definirNivel(popId, t.dataset.pn === st.nivelCasa && !(st.itens[popId] || {}).nivel ? '' : t.dataset.pn);
+    else if (t.dataset.pa === 'x') return fecharPop();
+    else if (t.dataset.pa === 'lista') { const id = popId; fecharPop(); filtro = ''; if (st.aba !== 'itens') st.aba = 'itens'; render(); const el = pn.querySelector(`.it[data-id="${CSS.escape(id)}"]`); if (el) el.scrollIntoView({block: 'center'}); return; }
+    else if (t.dataset.pa === 'custom') { const v = lerDec(pop.querySelector('[data-pc]').value); if (v === '') { pop.querySelector('[data-pc]').focus(); return; } definirNivel(popId, 'custom', v); }
+    salvar(); valores(); desenharPop();
+  });
+  pop.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-pc]')) pop.querySelector('[data-pa="custom"]').click(); if (e.key === 'Escape') fecharPop(); });
 
   function escolher(id, rolar = true) {
     escolhido = escolhido === id ? null : id; destaqueLocal = null;
@@ -441,7 +501,7 @@ export function iniciarObra(ctx) {
       p.m.material = p.it.id === escolhido ? MAT.sel : naEtapa && l.fator ? MAT.etapa : !l.fator ? MAT.fora : MAT[l.nivel] || MAT.baixa;
       p.s.visible = l.qtd >= 2.5 || p.it.id === escolhido;
       escrever(p, l.nome.replace(/ \(.*\)$/, ''), l.fator ? `${num(l.eq, 1)} m² · ${brl(l.custo)}` : `${num(l.qtd, 1)} m² · fora`,
-        `${NOME_NIVEL[l.nivel]} ${brl2(l.preco)}/m²${l.fator && l.fator < 100 ? ' · cobra ' + l.fator + '%' : ''}`);
+        l.fator ? `${NOME_NIVEL[l.nivel]} · ${brl2(l.preco)}/m²` : 'não cobrado');
     });
   }
 
@@ -460,9 +520,9 @@ export function iniciarObra(ctx) {
     for (const it of cand) {
       if (!ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -yDe(it)), pt)) continue;
       const x = pt.x, z = -pt.z;
-      if (it.faixas.some(([x1, z1, x2, z2]) => x >= x1 && x <= x2 && z >= z1 && z <= z2)) { escolher(it.id); return; }
+      if (it.faixas.some(([x1, z1, x2, z2]) => x >= x1 && x <= x2 && z >= z1 && z <= z2)) { if (escolhido !== it.id) escolher(it.id); abrirPop(it.id, e.clientX, e.clientY); return; }
     }
-    if (escolhido) { escolhido = null; valores(); }
+    fecharPop(); if (escolhido) { escolhido = null; valores(); }
   });
 
   // a cada quadro: esconde os nomes normais com a aba aberta (os rótulos da obra já têm o nome)
@@ -480,9 +540,9 @@ export function iniciarObra(ctx) {
     const c = v => typeof v === 'number' ? String(Math.round(v * 100) / 100).replace('.', ',') : '"' + String(v ?? '').replace(/"/g, '""') + '"';
     L.push([c('Orçamento da parte cinza'), c(dataBR(hoje()))].join(';'));
     L.push([c('Nível'), c('R$/m²')].join(';')); ['baixa', 'moderada', 'alta'].forEach(n => L.push([c(NOME_NIVEL[n]), c(+st.niveis[n])].join(';')));
-    L.push('', ['Grupo', 'Item', 'Quantidade', 'Un', 'Cobra (%)', 'Qtd cobrada', 'Dificuldade', 'R$/un', 'Total (R$)'].map(c).join(';'));
-    r.linhas.forEach(l => L.push([GRUPOS[l.grupo], l.nome, l.qtd, l.un, l.fator, l.eq, NOME_NIVEL[l.nivel], l.preco, l.custo].map(c).join(';')));
-    L.push([c(''), c('TOTAL'), '', '', '', '', '', '', c(r.total)].join(';'), [c(''), c(`Total com reserva de ${st.reserva}%`), '', '', '', '', '', '', c(r.comReserva)].join(';'));
+    L.push('', ['Grupo', 'Item', 'Quantidade', 'Un', 'Dificuldade', 'R$/un', 'Total (R$)'].map(c).join(';'));
+    r.linhas.forEach(l => L.push([GRUPOS[l.grupo], l.nome, l.qtd, l.un, l.fator ? NOME_NIVEL[l.nivel] : 'Fora', l.fator ? l.preco : 0, l.custo].map(c).join(';')));
+    L.push([c(''), c('TOTAL'), '', '', '', '', c(r.total)].join(';'), [c(''), c(`Total com reserva de ${st.reserva}%`), '', '', '', '', c(r.comReserva)].join(';'));
     L.push('', ['Etapa', 'Onde', '% do valor', 'Valor (R$)', 'Semanas', 'Início', 'Fim', 'Executado (%)', 'Executado (R$)', 'Pago (R$)'].map(c).join(';'));
     r.etapas.forEach((e, i) => L.push([e.nome, NOME_FL[e.local], e.pct, e.valor, e.sem, dataBR(cr[i].dataIni), dataBR(cr[i].dataFim), e.exec, e.executado, e.pago].map(c).join(';')));
     return L.join('\r\n');
@@ -497,15 +557,15 @@ tr.sub td{font-weight:700;background:#f6f3ee}tr.tot td{font-weight:800;font-size
 .pauta li{margin:3px 0}@media print{body{margin:0}h2{break-after:avoid}tr{break-inside:avoid}}`;
   function tabelaItens(r) {
     let n = 0;
-    return `<table><thead><tr><th>#</th><th>Item</th><th class="n">Quantidade</th><th class="n">Cobra</th><th>Dificuldade</th><th class="n">R$/un</th><th class="n">Total</th></tr></thead><tbody>
+    return `<table><thead><tr><th>#</th><th>Item</th><th class="n">Quantidade</th><th>Dificuldade</th><th class="n">R$/un</th><th class="n">Total</th></tr></thead><tbody>
       ${Object.entries(GRUPOS).map(([g, nome]) => {
         const ls = r.linhas.filter(l => l.grupo === g);
-        return `<tr class="sub"><td colspan="6">${nome}</td><td class="n">${brl2(r.porGrupo[g].custo)}</td></tr>` + ls.map(l => `<tr class="${l.fator ? '' : 'fora'}"><td>${++n}</td><td>${esc(l.nome)}${l.servico ? `<br><span class="nota">${esc(l.servico)}</span>` : ''}</td>
-          <td class="n">${num(l.qtd)} ${l.un}</td><td class="n">${l.fator ? l.fator + '%' : 'fora'}</td><td>${NOME_NIVEL[l.nivel]}</td><td class="n">${brl2(l.preco)}</td><td class="n">${l.fator ? brl2(l.custo) : '—'}</td></tr>`).join('');
+        return `<tr class="sub"><td colspan="5">${nome}</td><td class="n">${brl2(r.porGrupo[g].custo)}</td></tr>` + ls.map(l => `<tr class="${l.fator ? '' : 'fora'}"><td>${++n}</td><td>${esc(l.nome)}${l.servico ? `<br><span class="nota">${esc(l.servico)}</span>` : ''}</td>
+          <td class="n">${num(l.qtd)} ${l.un}</td><td>${l.fator ? NOME_NIVEL[l.nivel] : 'Fora'}</td><td class="n">${l.fator ? brl2(l.preco) : '—'}</td><td class="n">${l.fator ? brl2(l.custo) : '—'}</td></tr>`).join('');
       }).join('')}
-      <tr class="tot"><td colspan="6">Total</td><td class="n">${brl2(r.total)}</td></tr>
-      <tr><td colspan="6">Reserva para imprevistos (${num(+st.reserva || 0, 1)}%)</td><td class="n">${brl2(r.comReserva - r.total)}</td></tr>
-      <tr class="tot"><td colspan="6">Total com reserva</td><td class="n">${brl2(r.comReserva)}</td></tr></tbody></table>`;
+      <tr class="tot"><td colspan="5">Total</td><td class="n">${brl2(r.total)}</td></tr>
+      <tr><td colspan="5">Reserva para imprevistos (${num(+st.reserva || 0, 1)}%)</td><td class="n">${brl2(r.comReserva - r.total)}</td></tr>
+      <tr class="tot"><td colspan="5">Total com reserva</td><td class="n">${brl2(r.comReserva)}</td></tr></tbody></table>`;
   }
   function docOrcamento() {
     const r = calc(), cr = cronograma(st.etapas, st.inicio), d = st.dados;
@@ -515,7 +575,7 @@ tr.sub td{font-weight:700;background:#f6f3ee}tr.tot td{font-weight:800;font-size
 <div><b>Data:</b> ${dataBR(hoje())}<br><b>Validade:</b> ${d.validade ? `${esc(d.validade)} dias (até ${val.toLocaleDateString('pt-BR')})` : '—'}<br><b>Contratante:</b> ${esc(d.contratante) || '—'}<br><b>Empreiteiro:</b> ${esc(d.empreiteiro) || '—'}<br><b>Escopo do preço:</b> ${esc(d.escopo)}</div></div>
 <div class="k"><div><span>Total</span><b>${brl2(r.total)}</b></div><div><span>Total com reserva (${num(+st.reserva || 0, 1)}%)</span><b>${brl2(r.comReserva)}</b></div>
 <div><span>Preço médio da casa</span><b>${brl2(r.precoMedio)}/m²</b></div><div><span>Prazo estimado</span><b>${num(r.prazoSem, 1)} semanas</b><br>${dataBR(cr[0]?.dataIni)} a ${dataBR(cr.at(-1)?.dataFim)}</div></div>
-<h2>Preço por nível de dificuldade</h2><table><tbody><tr><td>Baixa</td><td class="n">${brl2(st.niveis.baixa)}/m²</td><td>Moderada</td><td class="n">${brl2(st.niveis.moderada)}/m²</td><td>Alta</td><td class="n">${brl2(st.niveis.alta)}/m²</td><td>Personalizado</td><td class="n">por item</td></tr></tbody></table>
+<h2>Preço por nível de dificuldade</h2><table><tbody><tr><td>Baixa</td><td class="n">${brl2(st.niveis.baixa)}/m²</td><td>Média</td><td class="n">${brl2(st.niveis.moderada)}/m²</td><td>Alta</td><td class="n">${brl2(st.niveis.alta)}/m²</td><td>Personalizado</td><td class="n">por item</td></tr></tbody></table>
 <h2>Itens</h2>${tabelaItens(r)}
 <h2>Cronograma físico-financeiro (pagamento por medição)</h2><table><thead><tr><th>Etapa</th><th>Onde</th><th class="n">%</th><th class="n">Valor</th><th class="n">Início</th><th class="n">Fim</th></tr></thead><tbody>
 ${r.etapas.map((e, i) => `<tr><td>${i + 1}. ${esc(e.nome)}</td><td>${NOME_FL[e.local]}</td><td class="n">${num(e.pct, 1)}%</td><td class="n">${brl2(e.valor)}</td><td class="n">${dataBR(cr[i].dataIni)}</td><td class="n">${dataBR(cr[i].dataFim)}</td></tr>`).join('')}
@@ -546,7 +606,7 @@ ${r.etapas.map((e, i) => `<tr><td>${esc(e.nome)}</td><td>${NOME_FL[e.local]}</td
   }
 
   if (new URLSearchParams(location.search).get('obra') === '1') setTimeout(() => abrir(true), 0);
-  return {quadro, abrir};
+  return {quadro, abrir, abrirPop};
 }
 
 function hoje() { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); }

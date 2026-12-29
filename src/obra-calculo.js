@@ -97,7 +97,7 @@ export function cronograma(etapas, inicioISO) {
 
 // ---------- lista completa de itens orçáveis (cômodos + áreas externas + itens especiais)
 export const NIVEIS_PADRAO = {baixa: 400, moderada: 500, alta: 600};
-export const NOME_NIVEL = {baixa: 'Baixa', moderada: 'Moderada', alta: 'Alta', custom: 'Personalizado'};
+export const NOME_NIVEL = {baixa: 'Baixa', moderada: 'Média', alta: 'Alta', custom: 'Personalizado', fora: 'Fora'};
 export const GRUPOS = {G: 'Térreo', U: 'Pavimento superior', E: 'Áreas externas e muros', X: 'Escada, pergolado e telhado'};
 // recuos (áreas descobertas do lote): contrapiso / concretagem da base
 const RECUOS = {'Jardim frontal': 'Recuo frontal', 'Corredor lateral': 'Recuo lateral', 'Pomar': 'Recuo dos fundos', 'Vaga dos fundos': 'Recuo dos fundos'};
@@ -146,7 +146,7 @@ export function itensObra(ZONAS, LOTE, passo = .05) {
 
 // preço e fator de um item: individual > nível da casa
 export function precoDoItem(cfg, st) {
-  const niv = cfg.nivel || st.nivelCasa || 'baixa', N = {...NIVEIS_PADRAO, ...(st.niveis || {})};
+  const niv = (cfg.nivel && cfg.nivel !== 'fora') ? cfg.nivel : (st.nivelCasa || 'baixa'), N = {...NIVEIS_PADRAO, ...(st.niveis || {})};
   return {nivel: niv, preco: niv === 'custom' ? (+cfg.preco || 0) : (+N[niv] || 0)};
 }
 
@@ -154,7 +154,8 @@ export function precoDoItem(cfg, st) {
 export function orcamento({itens, st, etapas, medicao = {}}) {
   const linhas = itens.map(it => {
     const cfg = (st.itens || {})[it.id] || {};
-    const fator = cfg.fator ?? it.fatorPadrao ?? (it.tipo === 'vazio' ? 0 : 100);
+    // 'fora' tira o item do total; itens que começam fora (vazios, muros direito/fundos) entram ao escolher um nível
+    const fator = cfg.nivel === 'fora' ? 0 : (cfg.fator ?? it.fatorPadrao ?? (it.tipo === 'vazio' ? 0 : 100));
     const qtd = cfg.qtd !== undefined && cfg.qtd !== '' ? +cfg.qtd : it.qtd;
     const {nivel, preco} = precoDoItem(cfg, st);
     const eq = qtd * fator / 100;

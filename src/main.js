@@ -194,6 +194,7 @@ addEventListener('drop', async e => {
 
 // ---------- aba Obra (orçamento e acompanhamento da parte cinza)
 const obra = semUI ? null : iniciarObra({scene, camera, canvas, mapWalls, labels, definirCena, atualizarRotulos, getCena: () => cena, getModo: () => modo});
+window.__obra = obra;  // usado nos testes da aba Obra
 
 // ---------- controles
 const keys = {};

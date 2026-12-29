@@ -71,3 +71,10 @@ test('níveis de dificuldade, preço personalizado, nível da casa e quantidade 
   assert.ok(Math.abs(r.total - r.linhas.reduce((s, x) => s + x.custo, 0)) < .01);
   assert.equal(r.linhas.find(x => x.id === 'E|Muro direito').fator, 0);
 });
+
+test('"Fora" tira o item do total e escolher um nível inclui itens que começam fora', () => {
+  const st = {niveis: {baixa: 400, moderada: 500, alta: 600}, nivelCasa: 'baixa', itens: {'G|Cozinha': {nivel: 'fora'}, 'E|Muro direito': {nivel: 'alta', fator: 100}}};
+  const r = orcamento({itens: ITENS, st, etapas: ETAPAS_PADRAO});
+  const coz = r.linhas.find(x => x.id === 'G|Cozinha'), muro = r.linhas.find(x => x.id === 'E|Muro direito');
+  assert.equal(coz.custo, 0); assert.equal(muro.preco, 600); assert.ok(muro.custo > 0);
+});
