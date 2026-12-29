@@ -45,3 +45,29 @@ test('quantitativos: paredes, lajes, reboco e contrapiso com valores positivos',
   const q = quantitativos(AMB, mapWalls);
   for (const id of ['alv-G', 'alv-U', 'laje-U', 'laje-C', 'reb', 'ctp']) assert.ok(q.find(x => x.id === id).qtd > 10, id);
 });
+
+import {LOTE} from '../src/config.js';
+import {itensObra, orcamento} from '../src/obra-calculo.js';
+const ITENS = itensObra(ZONAS, LOTE);
+
+test('lista completa: cômodos, recuos, muros, escada, pergolado e telhado', () => {
+  const nomes = ITENS.map(i => i.nome).join(' | ');
+  for (const n of ['Home office 1', 'Home office 2', 'Recuo frontal', 'Recuo lateral', 'Recuo dos fundos', 'Muro do lado esquerdo', 'Escada', 'Pergolado', 'Telhado']) assert.ok(nomes.includes(n), n);
+  const fundos = ITENS.find(i => i.nome === 'Recuo dos fundos');
+  assert.ok(fundos.qtd > 15 && fundos.qtd < 60, `recuo dos fundos ${fundos.qtd} (só dentro do lote)`);
+});
+
+test('níveis de dificuldade, preço personalizado, nível da casa e quantidade manual', () => {
+  const ho1 = 'G|Home office 1', ho2 = 'G|Home office 2', esc = 'X|Escada';
+  const st = {niveis: {baixa: 400, moderada: 500, alta: 600}, nivelCasa: 'baixa', reserva: 0,
+    itens: {[ho1]: {nivel: 'custom', preco: 512.5}, [ho2]: {nivel: 'alta'}, [esc]: {nivel: 'moderada', qtd: 12}}};
+  const r = orcamento({itens: ITENS, st, etapas: ETAPAS_PADRAO});
+  const l = id => r.linhas.find(x => x.id === id);
+  assert.equal(l(ho1).preco, 512.5); assert.equal(l(ho2).preco, 600); assert.equal(l(esc).preco, 500); assert.equal(l(esc).qtd, 12);
+  assert.equal(l('G|Cozinha').preco, 400);
+  assert.ok(Math.abs(l(ho1).custo - l(ho1).qtd * 512.5) < .01);
+  const r2 = orcamento({itens: ITENS, st: {...st, nivelCasa: 'alta'}, etapas: ETAPAS_PADRAO});
+  assert.equal(r2.linhas.find(x => x.id === 'G|Cozinha').preco, 600);
+  assert.ok(Math.abs(r.total - r.linhas.reduce((s, x) => s + x.custo, 0)) < .01);
+  assert.equal(r.linhas.find(x => x.id === 'E|Muro direito').fator, 0);
+});

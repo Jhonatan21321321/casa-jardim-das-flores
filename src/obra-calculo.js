@@ -95,6 +95,88 @@ export function cronograma(etapas, inicioISO) {
   });
 }
 
+// ---------- lista completa de itens orçáveis (cômodos + áreas externas + itens especiais)
+export const NIVEIS_PADRAO = {baixa: 400, moderada: 500, alta: 600};
+export const NOME_NIVEL = {baixa: 'Baixa', moderada: 'Moderada', alta: 'Alta', custom: 'Personalizado'};
+export const GRUPOS = {G: 'Térreo', U: 'Pavimento superior', E: 'Áreas externas e muros', X: 'Escada, pergolado e telhado'};
+// recuos (áreas descobertas do lote): contrapiso / concretagem da base
+const RECUOS = {'Jardim frontal': 'Recuo frontal', 'Corredor lateral': 'Recuo lateral', 'Pomar': 'Recuo dos fundos', 'Vaga dos fundos': 'Recuo dos fundos'};
+
+function dentroDoLote(L, x, z) {
+  let s = 0;
+  for (let i = 0; i < L.length; i++) { const [ax, az] = L[i], [bx, bz] = L[(i + 1) % L.length], c = (bx - ax) * (z - az) - (bz - az) * (x - ax); if (c !== 0) { if (s && Math.sign(c) !== s) return false; s = Math.sign(c); } }
+  return true;
+}
+// amostra cada pavimento numa grade e junta as células de cada item em faixas (para área e para desenhar no 3D)
+function amostrar(ZONAS, LOTE, passo) {
+  const itens = new Map();
+  const add = (id, base, x, z) => {
+    if (!itens.has(id)) itens.set(id, {...base, id, n: 0, faixas: []});
+    const it = itens.get(id); it.n++;
+    const f = it.faixas.at(-1);
+    if (f && Math.abs(f[1] - (z - passo / 2)) < 1e-6 && Math.abs(f[2] - (x - passo / 2)) < 1e-6) f[2] = x + passo / 2; else it.faixas.push([x - passo / 2, z - passo / 2, x + passo / 2, z + passo / 2]);
+  };
+  for (const fl of ['G', 'U']) {
+    const todas = ZONAS.filter(z => z[0] === fl);
+    for (let z = passo / 2; z < 30; z += passo) for (let x = passo / 2; x < 10; x += passo) {
+      const q = todas.find(q => x >= q[2] && x <= q[4] && z >= q[3] && z <= q[5]); if (!q) continue;
+      if (fl === 'G' && RECUOS[q[1]]) { if (!dentroDoLote(LOTE, x, z)) continue; const nome = RECUOS[q[1]]; add('E|' + nome, {nome, grupo: 'E', fl: 'G', tipo: 'externa', servico: 'contrapiso / concretagem da base'}, x, z); continue; }
+      if (EXTERNOS.has(q[1])) continue;
+      add(fl + '|' + q[1], {nome: fl === 'U' && q[1] === 'Escada' ? 'Vazio da escada (sem laje)' : q[1], grupo: fl, fl, tipo: COBERTAS.has(q[1]) ? 'coberta' : SEM_CONSTRUCAO.has(q[1]) ? 'vazio' : 'interna'}, x, z);
+    }
+  }
+  return [...itens.values()].map(it => ({...it, qtd: Math.round(it.n * passo * passo * 100) / 100}));
+}
+const ret = (x1, z1, x2, z2) => [[x1, z1, x2, z2]];
+export function itensObra(ZONAS, LOTE, passo = .05) {
+  const base = amostrar(ZONAS, LOTE, passo).map(({n, ...it}) => ({un: 'm²', clicavel: true, ...it}));
+  const L = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const fundos = (L([0, 26.23], [4.7, 29.7]) * .23 + L([10, 26.17], [4.7, 29.7])) * 1.8;   // descontando o portão basculante
+  const extras = [
+    {id: 'X|Escada', nome: 'Escada (projeção em planta)', grupo: 'X', fl: 'G', tipo: 'especial', qtd: (9.9 - 7.17) * (10.79 - 7.1), faixas: ret(7.17, 7.1, 9.9, 10.79), servico: 'escada em U, degraus vazados'},
+    {id: 'X|Pergolado', nome: 'Pergolado lateral (madeira)', grupo: 'X', fl: 'U', tipo: 'especial', qtd: (1.55 - .12) * (11.4 - 5.0), faixas: ret(.12, 5.0, 1.55, 11.4), y: 3.62},
+    {id: 'X|Telhado', nome: 'Telhado (estrutura, telhas, calhas, rufos)', grupo: 'X', fl: 'C', tipo: 'especial', qtd: LAJE_COBERTURA.reduce((s, r) => s + (r[2] - r[0]) * (r[3] - r[1]), 0), faixas: LAJE_COBERTURA, y: 7.0},
+    {id: 'E|Muro esquerdo', nome: 'Muro do lado esquerdo (1,80 m)', grupo: 'E', fl: 'G', tipo: 'muro', qtd: 26.23 * 1.8, faixas: ret(-.15, 0, .3, 26.23), servico: 'm² de face do muro'},
+    {id: 'E|Muro direito', nome: 'Muro do lado direito (1,80 m)', grupo: 'E', fl: 'G', tipo: 'muro', qtd: 26.17 * 1.8, faixas: ret(9.7, 0, 10.15, 26.17), servico: 'm² de face do muro', fatorPadrao: 0},
+    {id: 'E|Muro fundos', nome: 'Muro dos fundos (sem o portão)', grupo: 'E', fl: 'G', tipo: 'muro', qtd: fundos, faixas: [[4.5, 26.3, 9.9, 29.6]], servico: 'm² de face do muro', fatorPadrao: 0},
+  ].map(e => ({un: 'm²', clicavel: false, ...e, qtd: Math.round(e.qtd * 100) / 100}));
+  const ordem = {G: 0, U: 1, E: 2, X: 3};
+  return [...base, ...extras].sort((a, b) => ordem[a.grupo] - ordem[b.grupo]);
+}
+
+// preço e fator de um item: individual > nível da casa
+export function precoDoItem(cfg, st) {
+  const niv = cfg.nivel || st.nivelCasa || 'baixa', N = {...NIVEIS_PADRAO, ...(st.niveis || {})};
+  return {nivel: niv, preco: niv === 'custom' ? (+cfg.preco || 0) : (+N[niv] || 0)};
+}
+
+// totais do orçamento (lista completa de itens)
+export function orcamento({itens, st, etapas, medicao = {}}) {
+  const linhas = itens.map(it => {
+    const cfg = (st.itens || {})[it.id] || {};
+    const fator = cfg.fator ?? it.fatorPadrao ?? (it.tipo === 'vazio' ? 0 : 100);
+    const qtd = cfg.qtd !== undefined && cfg.qtd !== '' ? +cfg.qtd : it.qtd;
+    const {nivel, preco} = precoDoItem(cfg, st);
+    const eq = qtd * fator / 100;
+    return {...it, qtd, qtdEditada: cfg.qtd !== undefined && cfg.qtd !== '', fator, nivel, preco, eq, custo: eq * preco, editado: !!Object.keys(cfg).length};
+  });
+  const soma = f => linhas.filter(f).reduce((s, a) => s + a.custo, 0);
+  const total = soma(() => true), reserva = +st.reserva || 0;
+  const casa = linhas.filter(a => a.grupo === 'G' || a.grupo === 'U');
+  const areaEq = casa.reduce((s, a) => s + a.eq, 0);
+  const porGrupo = Object.fromEntries(Object.keys(GRUPOS).map(g => [g, {custo: soma(a => a.grupo === g), area: linhas.filter(a => a.grupo === g).reduce((s, a) => s + a.eq, 0)}]));
+  const somaPct = etapas.reduce((s, e) => s + (+e.pct || 0), 0);
+  const et = etapas.map(e => {
+    const valor = total * (+e.pct || 0) / 100, m = medicao[e.id] || {};
+    const exec = Math.min(100, Math.max(0, +m.exec || 0)), pago = Math.max(0, +m.pago || 0);
+    return {...e, valor, exec, pago, executado: valor * exec / 100};
+  });
+  const executado = et.reduce((s, e) => s + e.executado, 0), pago = et.reduce((s, e) => s + e.pago, 0);
+  return {linhas, total, comReserva: total * (1 + reserva / 100), areaEq, areaG: porGrupo.G.area, areaU: porGrupo.U.area, porGrupo,
+    precoMedio: areaEq ? soma(a => a.grupo === 'G' || a.grupo === 'U') / areaEq : 0, somaPct, etapas: et, executado, pago, adiantado: pago - executado,
+    prazoSem: Math.max(0, ...cronograma(etapas).map(e => e.semFim))};
+}
+
 // totais: área equivalente (área × fator), custo, reserva, medição e pagamentos
 export function resumo({ambientes, sel, preco, reserva = 10, etapas, medicao = {}}) {
   const itens = ambientes.map(a => {
