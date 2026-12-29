@@ -1,5 +1,6 @@
 // Lote, ruas (Flor de Liz na frente e Girassóis nos fundos), muros com portão basculante, vaga na diagonal e pomar nos dois cantos dos fundos, jardim frontal com a fonte e Sistema de Lazer.
 import * as THREE from 'three';
+import {construirLotes} from './lotes.js';
 import {U, LOTE} from '../config.js';
 import {M, MAT, CORES} from '../materiais.js';
 import {secaoAtual, addSolid, box, B, cyl, sph, floorRect, vPlane, wall, D, W, rail, ironRail, sofa, bed, table, chair, stool, plant, wardrobe, desk, officeChair,
@@ -7,10 +8,22 @@ import {secaoAtual, addSolid, box, B, cyl, sph, floorRect, vPlane, wall, D, W, r
 
 export function construir(grupo) {
   const gnd = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), M('#7f9a66', {roughness: 1})); gnd.rotation.x = -Math.PI / 2; gnd.position.y = -.03; gnd.receiveShadow = true; grupo.add(gnd);
-  floorRect(-60, -9.5, 70, -1.5, -.02, MAT.asfalto, 3);
-  floorRect(-60, -1.5, 70, 0, -.01, MAT.concreto, 1.5);
-  floorRect(-60, -11, 70, -9.5, -.01, MAT.concreto, 1.5);
-  for (let x = -55; x < 70; x += 6) B(x, -5.6, x + 3, -5.4, -.02, -.005, '#e8e3cf', 'x');
+  // Rua Flor de Liz Brancas: reta na frente dos lotes e termina num balão (cul-de-sac) depois do lote 12
+  floorRect(-60, -9.5, 31, -1.5, -.02, MAT.asfalto, 3);
+  floorRect(-60, -1.5, 23, 0, -.01, MAT.concreto, 1.5);
+  floorRect(-60, -11, 23.8, -9.5, -.01, MAT.concreto, 1.5);
+  for (let x = -55; x < 24; x += 6) B(x, -5.6, x + 3, -5.4, -.02, -.005, '#e8e3cf', 'x');
+  {
+    const Q = [31, -5];
+    const disco = (r1, r2, y, m, t0 = 0, dt = Math.PI * 2) => {
+      const g = r1 > 0 ? new THREE.RingGeometry(r1, r2, 72, 1, t0, dt) : new THREE.CircleGeometry(r2, 72), uv = g.attributes.uv, pos = g.attributes.position;
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i) / 3, pos.getY(i) / 3);
+      const mesh = new THREE.Mesh(g, m); mesh.rotation.x = -Math.PI / 2; mesh.position.set(Q[0], y, -Q[1]); mesh.receiveShadow = true; mesh.name = 'Rua Flor de Liz Brancas'; grupo.add(mesh);
+    };
+    disco(0, 8, -.021, MAT.asfalto);                                   // pista do balão
+    disco(8, 9.5, -.01, MAT.concreto, Math.PI + .54, Math.PI * 2 - .95); // calçada (aberta onde chega a rua)
+    disco(7.95, 8.0, -.005, M('#9d998f'), Math.PI + .54, Math.PI * 2 - .95);
+  }
   // lote
   secaoAtual('Lote');
   const sh = new THREE.Shape(); LOTE.forEach(([x, z], i) => i ? sh.lineTo(x, z) : sh.moveTo(x, z));
@@ -69,7 +82,7 @@ export function construir(grupo) {
   // Rua dos Girassóis Brancos (fundos): curva de raio 19 m passando pelo muro de trás, como no levantamento
   secaoAtual('Rua dos Girassóis Brancos');
   {
-    const C = [-8.8, 43.06], a0 = -1.85, da = 1.85;   // centro da curva e trecho desenhado (radianos)
+    const C = [-8.8, 43.06], a0 = -2.5, da = 2.5 - .5876;   // centro da curva e trecho em curva (radianos); depois segue reta
     const anel = (r1, r2, y, m, t0 = a0, dt = da) => {
       const g = new THREE.RingGeometry(r1, r2, 64, 1, t0, dt), uv = g.attributes.uv, pos = g.attributes.position;
       for (let i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i) / 2, pos.getY(i) / 2);
@@ -80,7 +93,20 @@ export function construir(grupo) {
     anel(9.6, 11.0, .02, MAT.concreto);       // calçada do outro lado
     for (let t = a0 + .02; t < a0 + da - .06; t += .09) anel(14.45, 14.6, .015, M('#e8e3cf'), t, .045);  // faixa tracejada
     anel(18.0, 18.05, .03, M('#9d998f'));     // meio-fio
+    // trecho reto (em frente aos lotes 09 a 11), tangente ao fim da curva
+    const T = [7.0135, 32.5276], u = [0.8322918, -0.5543378], n = [0.5543378, 0.8322918];
+    const faixa = (o1, o2, l0, l1, y, m) => {
+      const p = (o, l) => [T[0] + n[0] * l - u[0] * o, T[1] + n[1] * l - u[1] * o];
+      const sh = new THREE.Shape(); [p(o1, l0), p(o2, l0), p(o2, l1), p(o1, l1)].forEach(([x, z], i) => i ? sh.lineTo(x, z) : sh.moveTo(x, z));
+      const g = new THREE.ShapeGeometry(sh), uv = g.attributes.uv, pos = g.attributes.position;
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i) / 2, pos.getY(i) / 2);
+      const mesh = new THREE.Mesh(g, m); mesh.rotation.x = -Math.PI / 2; mesh.position.y = y; mesh.receiveShadow = true; mesh.name = 'Rua dos Girassóis Brancos'; grupo.add(mesh);
+    };
+    faixa(0, .95, 0, 26, .02, MAT.concreto); faixa(.95, 8, 0, 26, .01, MAT.asfalto); faixa(8, 9.4, 0, 26, .02, MAT.concreto);
+    faixa(.95, 1.0, 0, 26, .03, M('#9d998f'));
+    for (let l = .6; l < 25; l += 1.7) faixa(4.4, 4.55, l, l + .85, .015, M('#e8e3cf'));
   }
+  construirLotes(grupo);
   // frente: garagem / acesso / jardim
   secaoAtual('Frente: garagem / acesso / jardim');
   floorRect(0.08, 0, 5.9, 5, .004, MAT.concreto, 1.5);

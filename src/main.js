@@ -147,6 +147,16 @@ Object.entries(CENAS).forEach(([id, c]) => {
 $('bWalk').onclick = passear;
 $('bLab').onclick = () => { labOn = !labOn; $('bLab').classList.toggle('on', labOn); atualizarRotulos(); };
 $('bQual').onclick = () => definirQualidade(!realista);
+// marcação dos lotes vizinhos (ilustração): liga/desliga e lembra a escolha
+{
+  const g = scene.getObjectByName?.('Lotes vizinhos'), b = $('bLotes');
+  if (g && b) {
+    let on = true; try { on = localStorage.getItem('casa.lotes') !== '0'; } catch (e) {}
+    const aplicar = () => { g.visible = on; b.classList.toggle('on', on); };
+    b.onclick = () => { on = !on; try { localStorage.setItem('casa.lotes', on ? '1' : '0'); } catch (e) {} aplicar(); };
+    aplicar();
+  }
+}
 $('bFoto').onclick = () => {
   desenhar();
   const a = document.createElement('a'); a.href = canvas.toDataURL('image/png'); a.download = `casa-${modo === 'passear' ? 'passeio' : cena}.png`; a.click();
