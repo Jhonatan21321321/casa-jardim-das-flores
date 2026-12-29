@@ -6,7 +6,8 @@ import {secaoAtual, addSolid, box, B, cyl, sph, floorRect, vPlane, wall, D, W, r
   toilet, sinkCab, mirror, shower, rug, pendant, frame, tree, cypress, flowers, car, luz, WALL, WOOD, LWOOD, DARK, WHITE} from '../construtores.js';
 
 export function construir(grupo) {
-  B(1.05, 4.5, 9.95, 26.6, 6.75, 6.92, '#e4e2de', 's');
+  // laje com vão aberto sobre o jardim de inverno (área descoberta x 7.95–9.9, z 20.0–21.4)
+  [[1.05, 4.5, 9.95, 20.0], [1.05, 21.4, 9.95, 26.6], [1.05, 20.0, 7.95, 21.4]].forEach(r => B(r[0], r[1], r[2], r[3], 6.75, 6.92, '#e4e2de', 's'));
   B(1.05, 4.5, 9.95, 4.65, 6.92, 7.3, CORES.CREAM); B(1.05, 26.45, 9.95, 26.6, 6.92, 7.3, CORES.CREAM);
   B(1.05, 4.5, 1.2, 26.6, 6.92, 7.3, CORES.CREAM); B(9.8, 4.5, 9.95, 26.6, 6.92, 7.3, CORES.CREAM);
   // cornija escalonada do volume esquerdo

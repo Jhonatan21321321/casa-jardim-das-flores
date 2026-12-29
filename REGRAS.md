@@ -14,3 +14,6 @@
 - Entre a cozinha e a área gourmet, nos fundos, há uma vaga para um carro, que entra pelo portão na diagonal.
 - O pomar de frutíferas enxertadas (limão, acerola, laranja, mamão e jabuticaba) fica nos dois cantos dos fundos: à esquerda, acima do corredor, e à direita, acima da área gourmet.
 - Não há vasos de planta dentro nem fora da casa.
+- Térreo: da sala há UMA porta para um pequeno hall; dele saem, nas laterais, as portas do home office 1 e do home office 2 e, ao centro, a do lavabo.
+- Superior: da circulação há UMA porta para um pequeno hall; dele saem, nas laterais, as portas do dormitório 1 e do dormitório 2 e, ao centro, a do banheiro 1.
+- Área descoberta do superior (entre banheiro 2 e lavanderia) é um jardim de inverno sem laje em cima: a lavanderia tem janela sobre o tanque para ele e o banheiro 2 tem porta de correr de vidro (1,50 x 2,10) ao lado da banheira.

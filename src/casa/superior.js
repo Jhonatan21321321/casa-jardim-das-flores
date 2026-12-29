@@ -42,21 +42,21 @@ export function construir(grupo) {
   B(1.48, 4.92, 6.0, 5.1, 3.2, 3.9, CORES.CREAM, 's'); B(1.48, 4.92, 1.62, 11.0, 3.2, 3.9, CORES.CREAM);
   B(5.5, 6.9, 5.6, 6.95, y0 + 1.6, y0 + 1.95, MAT.arandela, 'x');
   wall('z', 9.9, 7.0, 23.6, y0, y1, [], '+x', 'U');
-  wall('z', 5.95, 8.9, 23.6, y0, y1, [D(11.0, 11.8), D(12.05, 13.15), D(13.35, 14.15), D(17.1, 17.9), D(18.6, 19.6), D(20.3, 21.0)], null, 'U');
-  wall('x', 11.85, 1.65, 5.95, y0, y1, [], null, 'U');
-  wall('x', 13.25, 1.65, 5.95, y0, y1, [], null, 'U');
+  // uma porta só da circulação para o hall dos dormitórios; dele saem dormitório 1, dormitório 2 e banheiro 1
+  wall('z', 5.95, 8.9, 23.6, y0, y1, [D(12.15, 12.95), D(17.1, 17.9), D(18.6, 19.6), D(20.3, 21.0)], null, 'U');
+  wall('x', 11.85, 1.65, 5.95, y0, y1, [D(5.1, 5.88)], null, 'U');
+  wall('x', 13.25, 1.65, 5.95, y0, y1, [D(5.1, 5.88)], null, 'U');
   wall('z', 5.0, 11.85, 13.25, y0, y1, [D(12.45, 13.15)], null, 'U');
   wall('x', 16.3, 1.65, 5.95, y0, y1, [], null, 'U');
   wall('x', 18.45, 1.65, 5.95, y0, y1, [], null, 'U');
   wall('x', 22.45, 1.65, 5.95, y0, y1, [D(2.5, 4.3)], '+z', 'U');
   box(3.4, 22.42, 4.3, 22.48, y0, y0 + 2.1, MAT.vidro, 'sx');
-  wall('x', 20.0, 5.95, 9.9, y0, y1, [], null, 'U');
+  wall('x', 20.0, 5.95, 9.9, y0, y1, [W(8.15, 9.75, 1.1, 2.1)], null, 'U');   // janela da lavanderia (sobre o tanque) para o jardim de inverno
   wall('z', 7.25, 15.85, 20.0, y0, y1, [D(16.5, 17.3)], null, 'U');
   wall('x', 15.85, 7.17, 9.9, U - .15, y1, [], null, 'U');
   wall('z', 7.95, 20.0, 21.4, y0, y1, [], null, 'U');
-  wall('x', 21.4, 7.95, 9.9, y0, y1, [W(8.2, 9.7, 1.1, 2.1)], null, 'U');
+  wall('x', 21.4, 7.95, 9.9, y0, y1, [D(8.2, 9.7, 2.1)], null, 'U');            // porta de correr de vidro do banheiro 2 para o jardim
   wall('x', 23.6, 5.95, 9.9, y0, y1, [W(8.3, 9.7, 1.1, 2.1)], '+z', 'U');
-  B(7.95, 20.0, 9.9, 21.4, y0, y0 + .01, '#9fa59b', 'x');
   // guarda-corpos
   secaoAtual('Guarda-corpos');
   ironRail('z', 1.65, 5.1, 8.9, y0); ironRail('x', 5.1, 1.65, 6.0, y0); ironRail('z', 6.0, 5.1, 7.0, y0);
@@ -114,6 +114,46 @@ export function construir(grupo) {
   toilet(7.55, 23.32, 's', b);
   cyl(9.15, 22.6, .55, b, b + .55, WHITE, 28, 1.25, 1); cyl(9.15, 22.6, .45, b + .5, b + .56, '#bfe1ef', 28, 1.25, 1);
   addSolid(8.45, 22.05, 9.85, 23.15, b, b + .55, true);
+
+  // ---- Jardim de inverno (área descoberta entre banheiro 2 e lavanderia)
+  secaoAtual('Jardim de inverno');
+  {
+    const PRETO = M('#1d1d1f', {metalness: .5, roughness: .4});
+    // porta de correr de vidro 1,50 x 2,10: folha fixa à direita, folha móvel aberta por cima dela
+    box(8.95, 21.37, 9.7, 21.39, b, b + 2.1, MAT.vidro, 's'); box(8.9, 21.43, 9.65, 21.45, b, b + 2.1, MAT.vidro, 'x');
+    [[8.95, 21.36, 9.7, 21.40], [8.9, 21.42, 9.65, 21.46]].forEach(([a, z1, c, z2]) => {
+      B(a, z1, c, z2, b, b + .05, PRETO, 'x'); B(a, z1, c, z2, b + 2.05, b + 2.1, PRETO, 'x');
+      B(a, z1, a + .04, z2, b, b + 2.1, PRETO, 'x'); B(c - .04, z1, c, z2, b, b + 2.1, PRETO, 'x');
+    });
+    B(8.2, 21.33, 9.7, 21.47, b, b + .012, '#8d8a85', 'x');               // trilho
+    // piso de seixos brancos com pisantes
+    B(8.03, 20.08, 9.82, 21.32, b, b + .02, '#dcd6ca', 'x');
+    [[8.35, 21.0], [8.6, 20.7]].forEach(([x, z]) => B(x - .17, z - .13, x + .17, z + .13, b + .02, b + .04, '#9a948a', 'x'));
+    // canteiro em L (sob a janela da lavanderia e na parede lateral)
+    const solo = '#4a3626', borda = '#8a7f72';
+    B(8.03, 20.08, 9.82, 20.48, b, b + .3, borda, 'n'); B(8.07, 20.12, 9.78, 20.44, b + .3, b + .32, solo, 'x');
+    B(9.18, 20.48, 9.82, 21.3, b, b + .3, borda, 'n'); B(9.22, 20.48, 9.78, 21.26, b + .3, b + .32, solo, 'x');
+    const t = b + .32;
+    // palmeira ráfis (vários caules finos com tufos de folhas)
+    [[9.5, 20.28, 1.9], [9.62, 20.4, 1.55], [9.38, 20.36, 1.3]].forEach(([x, z, h]) => {
+      cyl(x, z, .02, t, t + h, '#5b4a32', 6);
+      for (let k = 0; k < 5; k++) { const a = k * 1.26; sph(x + Math.cos(a) * .14, z + Math.sin(a) * .14, t + h - .05 + (k % 2) * .08, .16, k % 2 ? '#3f7a3a' : '#4f8f45', .35); }
+    });
+    // costela-de-adão (folhas grandes e achatadas)
+    for (let k = 0; k < 7; k++) {
+      const a = k * .9, r = .18 + (k % 3) * .06, x = 9.5 + Math.cos(a) * r, z = 20.95 + Math.sin(a) * r * .8;
+      cyl((9.5 + x) / 2, (20.95 + z) / 2, .012, t, t + .35 + (k % 3) * .15, '#4f7a3a', 5);
+      sph(x, z, t + .4 + (k % 3) * .16, .17, k % 2 ? '#2f6a35' : '#3b7d3f', .25);
+    }
+    // samambaias e forração sob a janela
+    [[8.25, 20.28], [8.65, 20.3], [9.0, 20.26]].forEach(([x, z], i) => {
+      for (let k = 0; k < 6; k++) { const a = k * 1.05; sph(x + Math.cos(a) * .1, z + Math.sin(a) * .07, t + .12 + (k % 2) * .05, .13, i % 2 ? '#6aa55a' : '#5a9a4c', .45); }
+    });
+    [[8.45, 20.2, '#e9e1f0'], [8.85, 20.38, '#d97aa8'], [9.3, 21.15, '#f0c6d8'], [9.65, 21.2, '#e9e1f0']].forEach(([x, z, c]) => sph(x, z, t + .06, .06, c, .8));
+    addSolid(9.25, 20.15, 9.78, 21.25, b, b + 2.3, true); addSolid(8.1, 20.12, 9.78, 20.45, b, b + 1.0, true);
+    // luz de balizamento
+    cyl(8.1, 21.25, .03, b, b + .35, '#2b2b2d', 8); sph(8.1, 21.25, b + .37, .045, '#fff3d6');
+  }
 
   // ---- Lavanderia / banho pet
   secaoAtual('Lavanderia / banho pet');
