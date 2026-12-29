@@ -16,7 +16,7 @@ def main():
     
     parser = argparse.ArgumentParser()
     parser.add_argument('--cena', default='fachada')
-    parser.add_argument('--amostras', type=int, default=48)
+    parser.add_argument('--amostras', type=int, default=128)
     args, unknown = parser.parse_known_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:])
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -29,6 +29,7 @@ def main():
     scene = bpy.context.scene
     scene.render.engine = 'CYCLES'
     scene.cycles.samples = args.amostras
+    scene.cycles.use_preview_denoising = False
     scene.render.resolution_x = 1200
     scene.render.resolution_y = 750
     scene.render.image_settings.file_format = 'PNG'

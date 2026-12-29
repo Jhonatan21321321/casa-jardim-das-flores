@@ -11,7 +11,7 @@ on:
         options: [fachada, casa-completa, planta-terreo, planta-superior]
       amostras:
         description: 'qualidade (amostras: 32 rápido, 64 bom, 128 ótimo e demorado)'
-        default: '48'
+        default: '128'
 permissions:
   contents: write
   pages: write
