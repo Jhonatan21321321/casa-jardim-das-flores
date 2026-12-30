@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {U, LOTE} from '../config.js';
 import {M, MAT, CORES} from '../materiais.js';
-import {secaoAtual, addSolid, box, B, cyl, sph, floorRect, vPlane, wall, D, W, V, rail, ironRail, sofa, bed, table, chair, stool, plant, wardrobe, desk, officeChair,
+import {secaoAtual, addSolid, box, B, cyl, sph, floorRect, vPlane, wall, D, W, V, rail, ironRail, closetAberto, sofa, bed, table, chair, stool, plant, wardrobe, desk, officeChair,
   toilet, sinkCab, mirror, shower, rug, pendant, frame, tree, cypress, flowers, car, luz, WALL, WOOD, LWOOD, DARK, WHITE} from '../construtores.js';
 
 export function construir(grupo) {
@@ -98,7 +98,8 @@ export function construir(grupo) {
   desk(1.75, 13.32, 2.9, 13.85, b, [2.3, 13.42]); officeChair(2.3, 14.1, b);
   // ---- Closet
   secaoAtual('Closet');
-  wardrobe(1.75, 16.38, 5.4, 16.93, b, '#d8c9b2'); wardrobe(1.75, 17.9, 5.4, 18.38, b, '#d8c9b2');
+  // closet aberto, sem portas: estrutura preta, madeira, cabideiros, nichos, gavetas e sapateira
+  closetAberto(1.75, 16.38, 5.4, 16.93, b, '+z'); closetAberto(1.75, 17.9, 5.4, 18.38, b, '-z');
   cyl(3.6, 17.4, .3, b, b + .42, '#a46d5a'); mirror('z', 5.85, 17.95, 18.35, b + .2, b + 2.0);
   // ---- Suíte master
   secaoAtual('Suíte master');

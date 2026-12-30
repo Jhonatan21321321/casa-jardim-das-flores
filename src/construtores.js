@@ -270,3 +270,111 @@ export function luz(x, y, z, intensidade = .35, alcance = 7, cor = '#ffe8c4') {
   const l = new THREE.PointLight(cor, intensidade, alcance, 2); l.position.set(x, y, -z); cur.add(l); return l;
 }
 export {WALL, WOOD, LWOOD, DARK, WHITE};
+
+// ---------- móveis abertos (sem portas): despensa, depósito e closet
+// sistema local: s = ao longo do móvel, d = profundidade (0 = fundo na parede), y = altura.
+// frente: '+z' | '-z' | '+x' | '-x' (para onde o móvel abre)
+function localizador(x1, z1, x2, z2, frente) {
+  const ao = frente === '+z' || frente === '-z';
+  const L = ao ? x2 - x1 : z2 - z1, P = ao ? z2 - z1 : x2 - x1;
+  const box = (s0, s1, d0, d1, y0, y1, c) => {
+    let a, b2, c1, c2;
+    if (frente === '+z') { a = x1 + s0; b2 = x1 + s1; c1 = z1 + d0; c2 = z1 + d1; }
+    else if (frente === '-z') { a = x1 + s0; b2 = x1 + s1; c1 = z2 - d1; c2 = z2 - d0; }
+    else if (frente === '+x') { a = x1 + d0; b2 = x1 + d1; c1 = z1 + s0; c2 = z1 + s1; }
+    else { a = x2 - d1; b2 = x2 - d0; c1 = z1 + s0; c2 = z1 + s1; }
+    B(a, c1, b2, c2, y0, y1, c, 'x');
+  };
+  const cil = (s, d, r, y0, y1, c) => {
+    const p = frente === '+z' ? [x1 + s, z1 + d] : frente === '-z' ? [x1 + s, z2 - d] : frente === '+x' ? [x1 + d, z1 + s] : [x2 - d, z1 + s];
+    cyl(p[0], p[1], r, y0, y1, c, 12);
+  };
+  return {L, P, box, cil};
+}
+const sorteio = i => { const x = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return x - Math.floor(x); };
+
+// despensa aberta: gavetas embaixo e prateleiras com mantimentos (potes, latas, caixas, garrafas)
+export function despensaAberta(x1, z1, x2, z2, b, frente, h = 2.2) {
+  const {L, P, box, cil} = localizador(x1, z1, x2, z2, frente), MAD = '#c9a77c', LAT = '#b48f63';
+  addSolid(x1, z1, x2, z2, b, b + h, true);
+  box(0, L, 0, .02, b, b + h, '#e8e1d4');                                     // fundo
+  box(0, .03, 0, P, b, b + h, LAT); box(L - .03, L, 0, P, b, b + h, LAT);      // laterais
+  // gavetas (2 fileiras) até 0,8 m
+  const nG = Math.max(1, Math.round(L / .6));
+  for (let i = 0; i < nG; i++) for (let r = 0; r < 2; r++) {
+    const s0 = .03 + i * (L - .06) / nG, s1 = .03 + (i + 1) * (L - .06) / nG, y0 = b + .08 + r * .36;
+    box(s0 + .008, s1 - .008, P - .02, P, y0, y0 + .34, MAD); box((s0 + s1) / 2 - .08, (s0 + s1) / 2 + .08, P, P + .015, y0 + .27, y0 + .29, '#2b2b2d');
+  }
+  box(.03, L - .03, 0, P, b, b + .08, '#3a3a3c');                              // rodapé
+  // prateleiras abertas
+  const niveis = [.82, 1.2, 1.58, 1.96, h - .03];
+  niveis.forEach(y => box(.03, L - .03, 0, P, b + y, b + y + .025, MAD));
+  let k = 0;
+  niveis.slice(0, -1).forEach((y, n) => {
+    const y0 = b + y + .025;
+    for (let s = .1; s < L - .12; k++) {
+      const t = Math.floor(sorteio(k + n * 17) * 4), d = P * .5;
+      if (t === 0) { const c = ['#e9d9a6', '#c9452f', '#7a5a3a', '#f0efe8'][k % 4]; cil(s + .05, d, .05, y0, y0 + .15, M('#dfe8ea', {transparent: true, opacity: .55})); cil(s + .05, d, .045, y0, y0 + .11, c); cil(s + .05, d, .052, y0 + .15, y0 + .17, '#b02a2a'); s += .13; }
+      else if (t === 1) { const c = ['#c62f2f', '#2f7a3b', '#d9a441', '#3a5fa8'][k % 4]; for (let j = 0; j < 3; j++) cil(s + .04 + j * .085, d, .038, y0, y0 + .11, c); s += .28; }
+      else if (t === 2) { const c = ['#e2b33c', '#d4542f', '#5c8fc9', '#f2e6c8', '#8d5a3b'][k % 5], hh = .18 + sorteio(k) * .12; box(s, s + .16, d - .08, d + .08, y0, y0 + hh, c); s += .19; }
+      else { const c = ['#2f5d2a', '#a3301f', '#d8c15a'][k % 3]; cil(s + .035, d, .035, y0, y0 + .24, c); cil(s + .035, d, .015, y0 + .24, y0 + .3, c); s += .1; }
+    }
+  });
+}
+
+// depósito: estante de aço aberta com caixas, latas de tinta e ferramentas
+export function estanteDeposito(x1, z1, x2, z2, b, frente, h = 2.0) {
+  const {L, P, box, cil} = localizador(x1, z1, x2, z2, frente), ACO = M('#8e949a', {metalness: .5, roughness: .45});
+  addSolid(x1, z1, x2, z2, b, b + h, true);
+  [[0, .035], [L - .035, L]].forEach(([s0, s1]) => { box(s0, s1, 0, .035, b, b + h, ACO); box(s0, s1, P - .035, P, b, b + h, ACO); });
+  const niveis = [.12, .62, 1.12, 1.62, h - .03];
+  niveis.forEach(y => box(0, L, 0, P, b + y, b + y + .02, ACO));
+  let k = 3;
+  niveis.slice(0, -1).forEach((y, n) => {
+    const y0 = b + y + .02;
+    for (let s = .06; s < L - .2; k++) {
+      const t = Math.floor(sorteio(k * 3 + n) * 3);
+      if (t === 0) { const w = .3 + sorteio(k) * .15, hh = .22 + sorteio(k + 9) * .18; box(s, s + w, .04, P - .04, y0, y0 + hh, ['#b88c5a', '#a87d4e', '#c79c69'][k % 3]); box(s, s + w, P - .04, P - .035, y0 + hh * .45, y0 + hh * .55, '#d9cfa8'); s += w + .05; }
+      else if (t === 1) { cil(s + .1, P / 2, .1, y0, y0 + .2, '#d7d9db'); cil(s + .1, P / 2, .101, y0 + .06, y0 + .14, ['#3a6fb0', '#c9452f', '#e9e4d6'][k % 3]); s += .25; }
+      else { box(s, s + .38, .08, P - .1, y0, y0 + .16, '#c0392b'); box(s + .12, s + .26, P / 2 - .02, P / 2 + .02, y0 + .16, y0 + .21, '#222'); s += .45; }
+    }
+  });
+}
+
+// closet aberto (estilo estrutura metálica preta + madeira): cabideiros com roupas, nichos com roupas dobradas, gavetas e sapatos
+export function closetAberto(x1, z1, x2, z2, b, frente, h = 2.25) {
+  const {L, P, box} = localizador(x1, z1, x2, z2, frente), PRETO = M('#1d1d1f', {metalness: .4, roughness: .5}), MAD = '#a37a52';
+  addSolid(x1, z1, x2, z2, b, b + h, true);
+  const larg = [.38, .24, .38].map(f => f * L / 1.0), cortes = [0, larg[0], larg[0] + larg[1], L];
+  cortes.forEach(s => { const a = Math.max(0, Math.min(L - .04, s - .02)); box(a, a + .04, .02, .06, b, b + h, PRETO); box(a, a + .04, P - .06, P - .02, b, b + h, PRETO); });
+  const roupas = ['#f1eee8', '#6b6f75', '#c9a593', '#2d3542', '#9b5a3c', '#d8d4cc', '#3c3f44', '#b7c4cf', '#7c3d33', '#e9e2d0'];
+  const xadrez = ['#c98a3a', '#7d5b3c', '#2f3238', '#a9a39a', '#5a6b7c', '#8d3a32'];
+  for (let m = 0; m < 3; m++) {
+    const s0 = cortes[m] + .03, s1 = cortes[m + 1] - .03;
+    box(s0, s1, 0, P, b + h - .04, b + h - .01, MAD);                       // tampo
+    box(s0, s1, 0, P, b + .06, b + .085, MAD);                              // base
+    if (m === 1) {                                                         // nichos com roupas dobradas, chapéu e bolsas
+      [.5, .9, 1.3, 1.7].forEach((y, i) => {
+        box(s0, s1, 0, P, b + y, b + y + .025, MAD);
+        for (let j = 0; j < 3; j++) box(s0 + .04 + j * (s1 - s0 - .08) / 3, s0 + .04 + (j + .85) * (s1 - s0 - .08) / 3, P * .25, P * .8, b + y + .025, b + y + .1 + (j % 2) * .04, roupas[(i * 3 + j) % roupas.length]);
+      });
+      box(s0 + .05, s0 + .22, P * .3, P * .7, b + .085, b + .33, '#d9ccb5'); box(s1 - .2, s1 - .05, P * .3, P * .7, b + .085, b + .3, '#3a3a3c');
+      continue;
+    }
+    // cabideiro e roupas penduradas
+    const yb = b + 1.92, longo = m === 2;
+    box(s0, s1, P / 2 - .012, P / 2 + .012, yb, yb + .025, PRETO);
+    for (let s = s0 + .05, i = 0; s < s1 - .05; s += .065, i++) {
+      const cor = longo ? xadrez[(i * 5 + 2) % xadrez.length] : roupas[(i * 7 + m) % roupas.length], comp = longo ? .95 + (i % 3) * .05 : .62 + (i % 4) * .06;
+      box(s, s + .03, P * .15, P * .85, yb - comp, yb - .03, cor);
+      if (longo && i % 2) box(s + .006, s + .024, P * .15 - .004, P * .85 + .004, yb - comp * .7, yb - comp * .68, '#3b2b22');   // listras do xadrez
+    }
+    // gavetas abaixo
+    const yg = longo ? b + .5 : b + .62;
+    box(s0, s1, 0, P, yg + .4, yg + .425, MAD);
+    [0, 1].forEach(r => { box(s0 + .01, s1 - .01, P - .03, P, yg + r * .2, yg + r * .2 + .18, MAD); box((s0 + s1) / 2 - .1, (s0 + s1) / 2 + .1, P, P + .012, yg + r * .2 + .15, yg + r * .2 + .165, '#1d1d1f'); });
+    // embaixo: caixas (esquerda) ou sapatos (direita)
+    if (!longo) { box(s0 + .05, s0 + .32, P * .2, P * .8, b + .085, b + .23, '#6f6a66'); box(s0 + .36, s0 + .6, P * .2, P * .8, b + .085, b + .2, '#9a948d'); box(s0 + .1, s0 + .37, P * .25, P * .75, b + .23, b + .36, '#8b857f'); }
+    else for (let s = s0 + .06, i = 0; s < s1 - .14; s += .17, i++) { const c = ['#6b4a35', '#4a4f55', '#c8b9a2', '#8d6a4f'][i % 4]; box(s, s + .065, P * .3, P * .85, b + .085, b + .16, c); box(s + .075, s + .14, P * .3, P * .85, b + .085, b + .16, c); }
+  }
+}

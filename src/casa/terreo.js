@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {U, LOTE} from '../config.js';
 import {M, MAT, CORES} from '../materiais.js';
-import {secaoAtual, addSolid, box, B, cyl, sph, floorRect, vPlane, wall, D, W, rail, ironRail, sofa, bed, table, chair, stool, plant, wardrobe, desk, officeChair,
+import {secaoAtual, addSolid, box, B, cyl, sph, floorRect, vPlane, wall, D, W, rail, ironRail, despensaAberta, estanteDeposito, sofa, bed, table, chair, stool, plant, wardrobe, desk, officeChair,
   toilet, sinkCab, mirror, shower, rug, pendant, frame, tree, cypress, flowers, car, luz, WALL, WOOD, LWOOD, DARK, WHITE} from '../construtores.js';
 
 export function construir(grupo) {
@@ -94,7 +94,6 @@ export function construir(grupo) {
   // ---- Garagem
   secaoAtual('Garagem');
   car(3.3, 5.5, 9.9);
-  B(1.9, 10.55, 4.6, 10.92, 0, 2.0, '#d8d2c6', 'n');
 
   // ---- Hall coberto / entrada
   secaoAtual('Hall coberto / entrada');
@@ -137,9 +136,8 @@ export function construir(grupo) {
   [20.0, 21.2].forEach(z => pendant(4.5, z, 2.3, .14, '#d6a24a'));
   // ---- Despensa
   secaoAtual('Despensa');
-  B(1.8, 18.22, 4.85, 18.6, 0, 2.2, '#d4c6ae', 'n');
-  for (let y = .45; y < 2.2; y += .45) for (let x = 2.0; x < 4.7; x += .45) B(x, 18.28, x + .3, 18.55, y, y + .22, ['#c97c4f', '#e6c35c', '#7da06b', '#d8d1c4'][Math.floor(x * 3 + y * 5) % 4], 'x');
-  B(4.45, 18.6, 4.85, 19.35, 0, 2.2, '#d4c6ae', 'n');
+  // despensa aberta (sem portas): gavetas embaixo e prateleiras com mantimentos
+  despensaAberta(1.8, 18.22, 4.42, 18.62, 0, '+z'); despensaAberta(4.45, 18.22, 4.87, 19.37, 0, '-x');
   // ---- Home office 2
   secaoAtual('Home office 2');
   desk(1.85, 17.45, 3.45, 18.05, 0, [2.65, 17.9]); officeChair(2.65, 17.05, 0);
@@ -155,8 +153,7 @@ export function construir(grupo) {
   B(1.78, 13.8, 2.12, 14.42, 0, 1.8, WOOD, 'n');
   // ---- Depósito
   secaoAtual('Depósito');
-  B(1.8, 11.05, 4.2, 11.45, 0, 2.0, '#9a9a9a', 'n');
-  [[2.0, .1], [2.6, .1], [3.2, .55], [2.3, 1.0], [3.5, 1.45]].forEach(([x, y]) => B(x, 11.1, x + .45, 11.42, y, y + .4, '#b88c5a', 'x'));
+  estanteDeposito(1.8, 11.05, 4.2, 11.5, 0, '+z');   // estante de aço aberta
   // ---- Área gourmet
   secaoAtual('Área gourmet');
   B(7.9, 23.5, 8.6, 25.0, 0, 1.15, '#4a4a4d', 'n'); B(7.86, 23.46, 8.64, 25.04, 1.15, 1.2, '#e3e0da');

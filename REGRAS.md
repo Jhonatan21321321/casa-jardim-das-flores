@@ -25,3 +25,4 @@
 - A Rua Flor de Liz termina num balão (cul-de-sac) depois do lote 12; a Rua dos Girassóis continua em curva para o lado do Sistema de Lazer e segue reta em frente aos lotes 09 a 11.
 - No celular, o joystick recebe o toque diretamente (captura do dedo), não trava ao tocar em cima dele e solta sozinho ao tirar o dedo.
 - Ao passear, o campo de visão se ajusta à largura da tela (no celular em pé fica bem mais amplo); botão "Visão" alterna Normal / Ampla / Máxima e o site lembra a escolha.
+- Garagem sem armário. Despensa e depósito com móveis abertos (sem portas): despensa com gavetas e mantimentos nas prateleiras; depósito com estante de aço. Closet aberto, sem portas, com estrutura preta e madeira, cabideiros com roupas, nichos, gavetas e sapateira.
