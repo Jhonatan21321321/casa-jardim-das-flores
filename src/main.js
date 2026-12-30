@@ -282,6 +282,21 @@ function ondeEstou(fl) {
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 let camY = P.pe + OLHOS, quadros = 0;
+// campo de visão ao passear: pensado na largura da tela (no celular em pé a visão ficava estreita e "colada")
+const VISOES = [['Normal', 80, 60], ['Ampla', 100, 70], ['Máxima', 120, 80]];   // [nome, graus na horizontal com tela deitada, com tela em pé]
+let visao = 1; try { const v = +localStorage.getItem('casa.visao'); if (v >= 0 && v < VISOES.length && localStorage.getItem('casa.visao') !== null) visao = v; } catch (e) {}
+function fovPasseio() {
+  const h = VISOES[visao][camera.aspect < 1 ? 2 : 1] * Math.PI / 180, v = 2 * Math.atan(Math.tan(h / 2) / Math.max(.3, camera.aspect)) * 180 / Math.PI;
+  return Math.max(70, Math.min(120, v));
+}
+{
+  const b = $('bVisao');
+  if (b) {
+    const rot = () => { b.textContent = 'Visão: ' + VISOES[visao][0]; };
+    b.onclick = () => { visao = (visao + 1) % VISOES.length; try { localStorage.setItem('casa.visao', String(visao)); } catch (e) {} rot(); };
+    rot();
+  }
+}
 const clock = new THREE.Clock();
 function passo(dt) {
   if (tQueda) tQueda.offset.x -= dt * 1.4;
@@ -295,7 +310,7 @@ function passo(dt) {
     mover(P, (-Math.sin(yaw) * f + Math.cos(yaw) * s) * sp, (Math.cos(yaw) * f + Math.sin(yaw) * s) * sp, dt, fis);
     camY += (P.pe + OLHOS - camY) * Math.min(1, dt * 14);
     camera.position.set(P.x, camY, -P.z); camera.rotation.set(pitch, yaw, 0);
-    if (camera.fov !== 70) { camera.fov = 70; camera.updateProjectionMatrix(); }
+    { const f = fovPasseio(); if (Math.abs(camera.fov - f) > .05) { camera.fov = f; camera.updateProjectionMatrix(); } }
   } else {
     // teclado na vista de cima/órbita: setas ou WASD movem para os lados e para frente/trás mantendo a mesma vista;
     // Q/E giram, +/- (ou PageUp/PageDown) aproximam; Shift acelera
