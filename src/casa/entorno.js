@@ -132,7 +132,7 @@ export function construir(grupo) {
     const sp = new THREE.Mesh(new THREE.CircleGeometry(.13, 18), M('#e6f4fb', {transparent: true, opacity: .7})); sp.rotation.x = -Math.PI / 2; sp.position.set(8.86, .425, -z); grupo.add(sp);
   });
   const fl = new THREE.PointLight('#bfe6ff', .35, 3, 2); fl.position.set(9.0, .7, -2.6); grupo.add(fl);
-  cypress(9.75, 4.45, 2.9); cypress(6.1, 4.3, 2.6); cypress(7.85, 0.6, 2.2);
+  // sem os ciprestes (pinheirinhos) na frente da casa
   flowers(5.95, .3, 6.28, 4.0, 22); flowers(7.8, 4.2, 8.4, 4.55, 8);
 
   // Sistema de Lazer (área verde à esquerda); à direita (Lote 12) não há construção
