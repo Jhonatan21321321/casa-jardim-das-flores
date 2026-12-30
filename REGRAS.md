@@ -29,3 +29,4 @@
 - Aba Obra: os cômodos usam a área interna do projeto aprovado (quadro de iluminação e ventilação do PDF); a medida do modelo 3D aparece só como referência. Sala + jantar + hall de entrada/escada + hall dos escritórios = 70,88 m² (dividido na proporção do 3D). Muro dos fundos = (5,55 + 6,79 − 4,50 do portão) × 1,80 = 14,11 m². O backup (versão 3) traz cada item com m2, m2Projeto, m2Modelo3D, dificuldade e precoPersonalizado, editáveis no JSON e importáveis de volta.
 - Sem ciprestes (pinheirinhos em cone) na frente da casa.
 - Sistema de Lazer: coqueiros no lugar das árvores, uma fileira acompanhando o muro esquerdo (x = −3,2) e outros espalhados pela área verde.
+- Porta de entrada P1: dupla de madeira com almofadas, 1,80 x 2,20 (planta), folha direita fechada e esquerda aberta para dentro; revestimento de pedra ajustado ao novo vão.

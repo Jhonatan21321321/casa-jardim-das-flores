@@ -26,16 +26,32 @@ export function construir(grupo) {
   wall('x', 22.3, 4.95, 9.9, 0, H, [D(5.4, 9.4, 2.6)]);
   box(7.4, 22.3 - .03, 9.4, 22.3 + .03, 0, 2.6, MAT.vidro, 'sx'); B(7.4, 22.26, 9.4, 22.34, 2.55, 2.6, '#333', 'x');
   wall('z', 9.9, 7.0, 25.8, 0, H, [], '+x');
-  wall('x', 7.0, 5.9, 9.9, 0, H, [D(6.1, 7.1, 2.6)], '-z');
+  wall('x', 7.0, 5.9, 9.9, 0, H, [D(6.05, 7.85, 2.2)], '-z');   // P1: porta dupla 1,80 x 2,20
   // revestimento de pedra na fachada
   secaoAtual('Revestimento de pedra na fachada');
-  vPlane('x', 6.918, 7.18, 9.83, 0, 3.75, MAT.pedra, 1.6, 1.6); vPlane('x', 6.918, 5.98, 7.18, 2.68, 3.75, MAT.pedra, 1.6, 1.6);
-  // porta pivotante de madeira (aberta) + batente
-  secaoAtual('Porta pivotante de madeira + batente');
-  B(6.02, 6.86, 6.1, 6.93, 0, 2.68, '#4e3220', 'x'); B(7.1, 6.86, 7.18, 6.93, 0, 2.68, '#4e3220', 'x'); B(6.02, 6.86, 7.18, 6.93, 2.6, 2.68, '#4e3220', 'x');
-  B(6.12, 7.1, 6.18, 8.05, 0, 2.6, '#6b3f24', 'n');
-  for (let z = 7.16; z < 8.0; z += .09) { B(6.105, z, 6.12, z + .015, .02, 2.58, '#4e2e1a', 'x'); B(6.18, z, 6.195, z + .015, .02, 2.58, '#4e2e1a', 'x'); }
-  B(6.2, 7.85, 6.23, 7.89, .55, 2.05, '#a9afb3', 'x');
+  vPlane('x', 6.918, 7.93, 9.83, 0, 3.75, MAT.pedra, 1.6, 1.6); vPlane('x', 6.918, 5.98, 7.93, 2.28, 3.75, MAT.pedra, 1.6, 1.6);
+  // porta de entrada P1: dupla de madeira (1,80 x 2,20) com almofadas; folha direita fechada, esquerda aberta para dentro
+  secaoAtual('Porta de entrada dupla de madeira + batente');
+  {
+    const BAT = '#5a3a22', MAD = M('#8f5a30', {roughness: .55}), ALM = M('#9c6538', {roughness: .5}), FRISO = M('#6a3f1f', {roughness: .6});
+    const INOX = M('#c9ced2', {metalness: .8, roughness: .25});
+    B(5.97, 6.84, 6.05, 6.93, 0, 2.28, BAT, 'x'); B(7.85, 6.84, 7.93, 6.93, 0, 2.28, BAT, 'x'); B(5.97, 6.84, 7.93, 6.93, 2.2, 2.28, BAT, 'x');
+    // almofadas de uma folha: ao longo de "a" (largura) e altura y; face = função que desenha uma caixa na face
+    const almofadas = (caixa) => {
+      [[.1, .2, .82], [.1, .96, 1.16], [.1, 1.3, 2.08]].forEach(([m, y0, y1]) => {
+        caixa(m, .9 - m, y0 - .03, y1 + .03, FRISO, .006); caixa(m + .03, .9 - m - .03, y0, y1, ALM, .014);
+      });
+    };
+    // folha direita (fechada), de x 6.95 a 7.85, face externa voltada para a rua
+    B(6.95, 6.95, 7.85, 7.01, 0, 2.2, MAD, 'n');
+    almofadas((a0, a1, y0, y1, m, e) => { B(6.95 + a0, 6.95 - e, 6.95 + a1, 6.95, y0, y1, m, 'x'); B(6.95 + a0, 7.01, 6.95 + a1, 7.01 + e, y0, y1, m, 'x'); });
+    B(6.97, 6.92, 7.0, 6.95, 1.0, 1.04, INOX, 'x'); B(6.99, 6.88, 7.13, 6.92, 1.0, 1.035, INOX, 'x');     // maçaneta de alavanca
+    // folha esquerda (aberta 90° para dentro), presa no batente da esquerda, ao longo de z de 7.02 a 7.92
+    B(6.07, 7.02, 6.13, 7.92, 0, 2.2, MAD, 'n');
+    almofadas((a0, a1, y0, y1, m, e) => { B(6.13, 7.02 + a0, 6.13 + e, 7.02 + a1, y0, y1, m, 'x'); B(6.07 - e, 7.02 + a0, 6.07, 7.02 + a1, y0, y1, m, 'x'); });
+    B(6.13, 7.84, 6.17, 7.87, 1.0, 1.04, INOX, 'x'); B(6.16, 7.72, 6.2, 7.86, 1.0, 1.035, INOX, 'x');
+    B(6.05, 6.97, 7.85, 7.03, 0, .012, '#9a948a', 'x');                                                       // soleira
+  }
   // duas colunas (pilares) do pórtico - térreo
   secaoAtual('Duas colunas do pórtico - térreo');
   [[5.72, 6.22], [9.42, 9.92]].forEach(([a, b]) => {
