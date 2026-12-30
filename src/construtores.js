@@ -378,3 +378,35 @@ export function closetAberto(x1, z1, x2, z2, b, frente, h = 2.25) {
     else for (let s = s0 + .06, i = 0; s < s1 - .14; s += .17, i++) { const c = ['#6b4a35', '#4a4f55', '#c8b9a2', '#8d6a4f'][i % 4]; box(s, s + .065, P * .3, P * .85, b + .085, b + .16, c); box(s + .075, s + .14, P * .3, P * .85, b + .085, b + .16, c); }
   }
 }
+
+// coqueiro: tronco fino levemente curvado, anéis, copa com folhas (palmas) arqueadas e cocos
+export function coqueiro(x, z, h = 6, inclina = .5, dir = 0, sem = 1) {
+  const g = new THREE.Group(); g.position.set(x, 0, -z); g.rotation.y = dir; g.name = secao; cur.add(g);
+  const TRONCO = M('#8a7356', {roughness: .95}), ANEL = M('#6f5c44', {roughness: .95});
+  const pt = t => [inclina * t * t, h * t];
+  const n = 10;
+  for (let i = 0; i < n; i++) {
+    const [ax, ay] = pt(i / n), [bx, by] = pt((i + 1) / n), L = Math.hypot(bx - ax, by - ay);
+    const r1 = .17 - .06 * (i / n), r2 = .17 - .06 * ((i + 1) / n);
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r2, r1, L, 10), TRONCO);
+    m.position.set((ax + bx) / 2, (ay + by) / 2, 0); m.rotation.z = -Math.atan2(bx - ax, by - ay); m.castShadow = m.receiveShadow = true; g.add(m);
+    const a = new THREE.Mesh(new THREE.CylinderGeometry(r2 + .012, r2 + .012, .04, 10), ANEL); a.position.set(bx, by, 0); a.rotation.z = m.rotation.z; g.add(a);
+  }
+  const [tx, ty] = pt(1);
+  const FOLHA = [M('#3f7a2e', {roughness: .8, side: THREE.DoubleSide}), M('#4f8c36', {roughness: .8, side: THREE.DoubleSide})];
+  const nF = 11;
+  for (let k = 0; k < nF; k++) {
+    const fr = new THREE.Group(); fr.position.set(tx, ty, 0);
+    fr.rotation.y = k * (Math.PI * 2 / nF) + Math.sin(k * 3.7 + sem) * .25; g.add(fr);
+    let px = 0, py = 0, ang = .55 + Math.sin(k * 1.9 + sem) * .2;           // começa subindo e vai caindo
+    const segs = 7, len = .42 + (k % 3) * .04;
+    for (let s = 0; s < segs; s++) {
+      const w = .62 * Math.sin(Math.PI * (s + .6) / (segs + .4)) + .08;
+      const m = new THREE.Mesh(new THREE.BoxGeometry(len, .015, w), FOLHA[(k + s) % 2]);
+      m.position.set(px + Math.cos(ang) * len / 2, py + Math.sin(ang) * len / 2, 0); m.rotation.z = ang; m.castShadow = true; fr.add(m);
+      px += Math.cos(ang) * len; py += Math.sin(ang) * len; ang -= .26;
+    }
+  }
+  for (let c = 0; c < 6; c++) { const a = c * 1.05 + sem, s = new THREE.Mesh(new THREE.SphereGeometry(.1, 10, 8), M(c % 2 ? '#6b5a2a' : '#7c6a32')); s.position.set(tx + Math.cos(a) * .16, ty - .18 - (c % 2) * .08, Math.sin(a) * .16); s.castShadow = true; g.add(s); }
+  addSolid(x - .2, z - .2, x + .2, z + .2, 0, 3, true);
+}

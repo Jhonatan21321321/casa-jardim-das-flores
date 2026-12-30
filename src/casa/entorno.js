@@ -4,7 +4,7 @@ import {construirLotes} from './lotes.js';
 import {U, LOTE} from '../config.js';
 import {M, MAT, CORES} from '../materiais.js';
 import {secaoAtual, addSolid, box, B, cyl, sph, floorRect, vPlane, wall, D, W, rail, ironRail, sofa, bed, table, chair, stool, plant, wardrobe, desk, officeChair,
-  toilet, sinkCab, mirror, shower, rug, pendant, frame, tree, cypress, flowers, car, carroX, carro, arvoreFruta, luz, WALL, WOOD, LWOOD, DARK, WHITE} from '../construtores.js';
+  toilet, sinkCab, mirror, shower, rug, pendant, frame, tree, cypress, flowers, car, carroX, carro, arvoreFruta, coqueiro, luz, WALL, WOOD, LWOOD, DARK, WHITE} from '../construtores.js';
 
 export function construir(grupo) {
   const gnd = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), M('#7f9a66', {roughness: 1})); gnd.rotation.x = -Math.PI / 2; gnd.position.y = -.03; gnd.receiveShadow = true; grupo.add(gnd);
@@ -137,6 +137,9 @@ export function construir(grupo) {
 
   // Sistema de Lazer (área verde à esquerda); à direita (Lote 12) não há construção
   secaoAtual('Sistema de Lazer');
-  [[-3, 4], [-6, 9], [-3.5, 15], [-7, 20], [-4, 22.5], [-9, 3], [-10, 14]].forEach(([x, z], i) => tree(x, z, 1 + (i % 3) * .2));
+  // coqueiros: uma fileira acompanhando o muro e outros espalhados pela área verde
+  [4.5, 8.2, 11.9, 15.6, 19.3].forEach((z, i) => coqueiro(-3.2, z, 6.2 + (i % 3) * .5, .35 + (i % 2) * .25, Math.PI + (i % 2 ? .35 : -.25), i));
+  [[-6.6, 6.2, 5.4], [-9.6, 2.8, 7.2], [-8.4, 11.2, 6.6], [-6.4, 16.8, 5.8], [-10, 15.6, 7.4], [-9.2, 21.2, 6.2], [-6.8, 23.6, 6.9]]
+    .forEach(([x, z, h], i) => coqueiro(x, z, h, .4 + (i % 3) * .25, i * 1.7, 10 + i));
   B(-12, 6, -2.5, 24, -.01, .005, MAT.grama, 'x');
 }
