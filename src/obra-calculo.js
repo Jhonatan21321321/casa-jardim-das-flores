@@ -128,6 +128,22 @@ function amostrar(ZONAS, LOTE, passo) {
   return [...itens.values()].map(it => ({...it, qtd: Math.round(it.n * passo * passo * 100) / 100}));
 }
 const ret = (x1, z1, x2, z2) => [[x1, z1, x2, z2]];
+
+// áreas do projeto aprovado (quadro de iluminação e ventilação do PDF = área interna de cada ambiente).
+// Quando existe, é ela que entra no orçamento; a medida do modelo 3D (pelos eixos das paredes) fica só como referência.
+// Sala + jantar + hall de entrada/escada + hall dos escritórios somam 70,88 m² no projeto: dividido na proporção do 3D.
+const SALA = {'G|Sala de estar': 32.98, 'G|Sala de jantar': 23.76, 'G|Hall de entrada / escada': 15.2, 'G|Hall dos escritórios': 1.52};
+const somaSala = Object.values(SALA).reduce((a, b) => a + b, 0);
+const salaProj = Object.fromEntries(Object.entries(SALA).map(([k, v]) => [k, Math.round(v * 70.88 / somaSala * 100) / 100]));
+salaProj['G|Sala de estar'] = Math.round((70.88 - salaProj['G|Sala de jantar'] - salaProj['G|Hall de entrada / escada'] - salaProj['G|Hall dos escritórios']) * 100) / 100;
+export const AREAS_PROJETO = {
+  'G|Hall de entrada coberto': 4.74, 'G|Garagem coberta': 26.52, ...salaProj, 'G|Depósito': 3.84, 'G|Home office 1': 6.40, 'G|Home office 2': 6.40,
+  'G|Lavabo': 2.79, 'G|Cozinha': 12.32, 'G|Despensa': 3.84, 'G|Área gourmet': 16.25, 'U|Varanda coberta 1': 16.94, 'U|Dormitório 1': 11.90,
+  'U|Banheiro 1': 4.16, 'U|Dormitório 2': 11.90, 'U|Closet': 8.50, 'U|Suíte master': 19.58, 'U|Banheiro 2': 9.72, 'U|Lavanderia / banho pet': 10.73,
+  'U|Jardim de inverno': 2.50, 'U|Varanda coberta 2': 16.84,
+  // muros pelas medidas do loteamento (1,80 m de altura): fundos = 5,55 + 6,79 m menos o portão basculante de 4,50 m
+  'E|Muro esquerdo': 26.23 * 1.8, 'E|Muro direito': 26.17 * 1.8, 'E|Muro fundos': Math.round((5.55 + 6.79 - 4.5) * 1.8 * 100) / 100,
+};
 export function itensObra(ZONAS, LOTE, passo = .05) {
   const base = amostrar(ZONAS, LOTE, passo).map(({n, ...it}) => ({un: 'm²', clicavel: true, ...it}));
   const L = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -141,7 +157,10 @@ export function itensObra(ZONAS, LOTE, passo = .05) {
     {id: 'E|Muro fundos', nome: 'Muro dos fundos (sem o portão)', grupo: 'E', fl: 'G', tipo: 'muro', qtd: fundos, faixas: [[4.5, 26.3, 9.9, 29.6]], servico: 'm² de face do muro', fatorPadrao: 0},
   ].map(e => ({un: 'm²', clicavel: false, ...e, qtd: Math.round(e.qtd * 100) / 100}));
   const ordem = {G: 0, U: 1, E: 2, X: 3};
-  return [...base, ...extras].sort((a, b) => ordem[a.grupo] - ordem[b.grupo]);
+  return [...base, ...extras].sort((a, b) => ordem[a.grupo] - ordem[b.grupo]).map(it => {
+    const proj = AREAS_PROJETO[it.id];
+    return {...it, qtdModelo: it.qtd, qtdProjeto: proj ?? null, qtd: proj !== undefined ? Math.round(proj * 100) / 100 : it.qtd, fonte: proj !== undefined ? 'projeto' : 'modelo 3D'};
+  });
 }
 
 // preço e fator de um item: individual > nível da casa
@@ -197,4 +216,35 @@ export function resumo({ambientes, sel, preco, reserva = 10, etapas, medicao = {
   const porFl = fl => itens.filter(a => a.fl === fl).reduce((s, a) => s + a.eq, 0);
   return {itens, areaEq, areaG: porFl('G'), areaU: porFl('U'), total, comReserva, somaPct, etapas: et, executado, pago,
     adiantado: pago - executado, prazoSem: Math.max(0, ...cronograma(etapas).map(e => e.semFim))};
+}
+
+// ---------- backup legível: uma linha por item, com o m² usado (editável no próprio JSON)
+const SEM_ACENTO = t => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+export function linhasBackup(itens, st) {
+  return itens.map(it => {
+    const cfg = (st.itens || {})[it.id] || {};
+    const fora = cfg.nivel === 'fora' || (cfg.fator ?? it.fatorPadrao ?? (it.tipo === 'vazio' ? 0 : 100)) === 0;
+    const qtd = cfg.qtd !== undefined && cfg.qtd !== '' ? +cfg.qtd : it.qtd;
+    return {id: it.id, nome: it.nome, grupo: GRUPOS[it.grupo], m2: Math.round(qtd * 100) / 100, m2Projeto: it.qtdProjeto, m2Modelo3D: it.qtdModelo,
+      dificuldade: fora ? 'Fora' : cfg.nivel && cfg.nivel !== 'fora' ? NOME_NIVEL[cfg.nivel] : 'Padrão da casa',
+      precoPersonalizado: cfg.nivel === 'custom' && cfg.preco !== '' && cfg.preco !== undefined ? +cfg.preco : null};
+  });
+}
+const NIVEL_DE = {'padrao da casa': '', padrao: '', '': '', baixa: 'baixa', media: 'moderada', moderada: 'moderada', alta: 'alta', personalizado: 'custom', custom: 'custom', fora: 'fora'};
+// converte as linhas do backup de volta para a configuração de cada item
+export function lerLinhasBackup(linhas, itens) {
+  const porId = new Map(itens.map(i => [i.id, i])), cfgs = {}, avisos = [];
+  for (const l of linhas || []) {
+    const it = porId.get(l.id) || itens.find(i => SEM_ACENTO(i.nome) === SEM_ACENTO(l.nome));
+    if (!it) { avisos.push(`item não encontrado: ${l.nome || l.id}`); continue; }
+    const c = {}, nv = NIVEL_DE[SEM_ACENTO(l.dificuldade)];
+    if (nv === undefined) avisos.push(`dificuldade desconhecida em ${it.nome}: ${l.dificuldade}`);
+    const comecaFora = (it.fatorPadrao ?? (it.tipo === 'vazio' ? 0 : 100)) === 0;
+    if (nv === 'fora') c.nivel = 'fora';
+    else { if (comecaFora) c.fator = 100; if (nv) c.nivel = nv; if (nv === 'custom') { const p = parseFloat(String(l.precoPersonalizado ?? '').replace(',', '.')); if (isFinite(p)) c.preco = p; else avisos.push(`${it.nome}: personalizado sem preço`); } }
+    const m = parseFloat(String(l.m2 ?? '').replace(',', '.'));
+    if (isFinite(m) && Math.abs(m - it.qtd) > .005) c.qtd = m;
+    if (Object.keys(c).length) cfgs[it.id] = c;
+  }
+  return {cfgs, avisos};
 }

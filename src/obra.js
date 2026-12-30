@@ -6,7 +6,7 @@
 // os destaques são camadas transparentes que só aparecem com a aba aberta.
 import * as THREE from 'three';
 import {U, ZONAS, LOTE, COBERTURA} from './config.js';
-import {itensObra, orcamento, quantitativos, ETAPAS_PADRAO, cronograma, NIVEIS_PADRAO, NOME_NIVEL, GRUPOS} from './obra-calculo.js';
+import {itensObra, orcamento, quantitativos, ETAPAS_PADRAO, cronograma, NIVEIS_PADRAO, NOME_NIVEL, GRUPOS, linhasBackup, lerLinhasBackup} from './obra-calculo.js';
 
 const CHAVE = 'casa.obra';
 const brl = v => (isFinite(v) ? v : 0).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL', maximumFractionDigits: 0});
@@ -184,9 +184,9 @@ export function iniciarObra(ctx) {
         <button data-a="limpar">Restaurar tudo</button>
       </div>
       <input type="file" accept="application/json,.json" data-k="arquivo" hidden>
-      <p class="nota">Áreas medidas no modelo 3D pelos eixos das paredes (ordem de grandeza). Muros em m² de face (comprimento × 1,80 m); escada e pergolado em m² de projeção; telhado em m² de cobertura.
+      <p class="nota">Áreas medidas no modelo 3D pelos eixos das paredes (ordem de grandeza). Os cômodos usam a área interna do projeto aprovado (quadro de iluminação e ventilação); onde o projeto não traz a área, vale a medida do modelo 3D. Muros em m² de face (comprimento × 1,80 m); escada e pergolado em m² de projeção; telhado em m² de cobertura.
         Para o contrato, vale a área do projeto aprovado. Prazos e % por etapa são típicos de sobrado em alvenaria convencional e mudam com equipe, clima, liberação de dinheiro e mudanças de escopo.
-        Os dados ficam salvos neste navegador e voltam ao recarregar; use Backup para guardar uma cópia ou levar para outro aparelho.</p>
+        Os dados ficam salvos neste navegador e voltam ao recarregar. O Backup traz cada item com o m² usado, que você pode corrigir no próprio arquivo e importar de volta.</p>
     </div>`;
   const $ = s => pn.querySelector(s);
   const k = n => pn.querySelector(`[data-k="${n}"]`);
@@ -213,7 +213,7 @@ export function iniciarObra(ctx) {
   function htmlItens() {
     const card = it => `<div class="it" data-id="${esc(it.id)}">
       <div class="t"><b>${esc(it.nome)}<span class="tag">${TAG[it.tipo] || NOME_FL[it.fl]}</span><span class="tag ed" data-k="ed-${esc(it.id)}" hidden>editado</span></b><span data-k="c-${esc(it.id)}"></span></div>
-      ${it.servico ? `<small>${esc(it.servico)}</small>` : ''}
+      <small>${it.qtdProjeto !== null ? `projeto ${num(it.qtdProjeto)} m² · modelo 3D ${num(it.qtdModelo)} m²` : `medido no modelo 3D: ${num(it.qtdModelo)} ${it.un}`}${it.servico ? ' · ' + esc(it.servico) : ''}</small>
       <div class="campos">
         <label>${it.un}<input class="n" inputmode="decimal" data-q="${esc(it.id)}" placeholder="${numIn(it.qtd)}"></label>
         <label>Dificuldade<select data-nivel="${esc(it.id)}">${OPCOES.map(n => `<option value="${n}"></option>`).join('')}</select></label>
@@ -373,7 +373,7 @@ export function iniciarObra(ctx) {
     else if (a === 'orcamento') baixar(`orcamento-obra-${hoje()}.html`, docOrcamento(), 'text/html');
     else if (a === 'relatorio') baixar(`relatorio-obra-${hoje()}.html`, relatorio(), 'text/html');
     else if (a === 'csv') baixar(`obra-${hoje()}.csv`, '\ufeff' + csv(), 'text/csv');
-    else if (a === 'backup') baixar(`backup-obra-${hoje()}.json`, JSON.stringify({versao: 2, ...st}, null, 2), 'application/json');
+    else if (a === 'backup') baixar(`backup-obra-${hoje()}.json`, JSON.stringify(montarBackup(), null, 2), 'application/json');
     else if (a === 'importar') k('arquivo').click();
     else if (a === 'limpar') { if (confirm('Apagar tudo o que foi editado (preços, níveis, itens, etapas, medição, pagamentos e dados do orçamento) e voltar aos padrões?')) { Object.keys(st).forEach(x => delete st[x]); Object.assign(st, padrao()); escolhido = null; salvar(); render(); } }
     else if (a === 'aplicarTodos') { if (confirm('Usar o nível da casa em TODOS os itens? Níveis e preços personalizados de cada item serão removidos (quantidades e fatores ficam).')) { Object.keys(st.itens).forEach(id => { if (st.itens[id].nivel !== 'fora') { delete st.itens[id].nivel; delete st.itens[id].preco; } limparCfg(id); }); salvar(); render(); } }
@@ -386,9 +386,10 @@ export function iniciarObra(ctx) {
   });
   k('arquivo').addEventListener('change', async e => {
     const f = e.target.files[0]; if (!f) return;
-    try { const d = JSON.parse(await f.text()); if (typeof d !== 'object' || !d) throw new Error('arquivo inválido');
-      delete d.versao; Object.keys(st).forEach(x => delete st[x]); Object.assign(st, padrao(), d); st.niveis = {...NIVEIS_PADRAO, ...(d.niveis || {})}; st.dados = {...padrao().dados, ...(d.dados || {})};
-      salvar(); render(); ctx.mostrarAviso && ctx.mostrarAviso('Backup da obra importado.');
+    try {
+      const d = JSON.parse(await f.text()); if (typeof d !== 'object' || !d) throw new Error('arquivo inválido');
+      const avisos = importar(d); salvar(); render();
+      alert('Backup importado.' + (avisos.length ? '\n\nAtenção:\n• ' + avisos.slice(0, 12).join('\n• ') : ''));
     } catch (x) { alert('Não consegui ler esse backup: ' + x.message); }
     e.target.value = '';
   });
@@ -437,6 +438,30 @@ export function iniciarObra(ctx) {
     salvar(); valores(); desenharPop();
   });
   pop.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-pc]')) pop.querySelector('[data-pa="custom"]').click(); if (e.key === 'Escape') fecharPop(); });
+
+  // backup legível (versão 3): uma linha por item com m², m² do projeto, m² do modelo, dificuldade e preço personalizado
+  function montarBackup() {
+    const {itens, sel, salvoEm, aba, ...resto} = st;
+    return {versao: 3, comoEditar: 'Edite "m2", "dificuldade" (Padrão da casa, Baixa, Média, Alta, Personalizado ou Fora) e "precoPersonalizado" de cada item; depois use Importar backup. m2Projeto e m2Modelo3D são só referência.',
+      niveis: st.niveis, nivelCasa: st.nivelCasa, reserva: st.reserva, areaProjeto: st.areaProjeto, inicio: st.inicio,
+      itens: linhasBackup(ITENS, st), etapas: st.etapas, medicao: st.medicao, servico: st.servico, dados: st.dados};
+  }
+  function importar(d) {
+    const base = padrao(), avisos = [];
+    let cfgs;
+    if (Array.isArray(d.itens)) ({cfgs} = lerLinhasBackup(d.itens, ITENS), avisos.push(...lerLinhasBackup(d.itens, ITENS).avisos));
+    else {
+      cfgs = d.itens || (d.sel ? Object.fromEntries(Object.entries(d.sel).map(([id, f]) => [id, {fator: f}])) : {});
+      // versões antigas: fatores 50%/75% (ou ajustes de % para "acertar" a área) não existem mais; a área agora vem do projeto
+      Object.entries(cfgs).forEach(([id, c]) => { if (c.fator !== undefined && c.fator !== 0 && c.fator !== 100) { delete c.fator; avisos.push(`${POR_ID.get(id)?.nome || id}: fator antigo removido (a área agora segue o projeto)`); } else if (c.fator === 0 && POR_ID.get(id)?.fatorPadrao !== 0) { c.nivel = 'fora'; delete c.fator; } });
+    }
+    Object.keys(st).forEach(x => delete st[x]);
+    Object.assign(st, base, {
+      niveis: {...NIVEIS_PADRAO, ...(d.niveis || {})}, nivelCasa: d.nivelCasa || base.nivelCasa, reserva: d.reserva ?? base.reserva, areaProjeto: d.areaProjeto ?? '',
+      inicio: d.inicio || base.inicio, itens: cfgs, etapas: Array.isArray(d.etapas) && d.etapas.length ? d.etapas : base.etapas,
+      medicao: d.medicao || {}, servico: d.servico || {}, dados: {...base.dados, ...(d.dados || {})}});
+    return avisos;
+  }
 
   function escolher(id, rolar = true) {
     escolhido = escolhido === id ? null : id; destaqueLocal = null;

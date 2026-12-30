@@ -78,3 +78,29 @@ test('"Fora" tira o item do total e escolher um nível inclui itens que começam
   const coz = r.linhas.find(x => x.id === 'G|Cozinha'), muro = r.linhas.find(x => x.id === 'E|Muro direito');
   assert.equal(coz.custo, 0); assert.equal(muro.preco, 600); assert.ok(muro.custo > 0);
 });
+
+import {linhasBackup, lerLinhasBackup, AREAS_PROJETO} from '../src/obra-calculo.js';
+
+test('áreas seguem o projeto aprovado quando ele traz o ambiente', () => {
+  const q = id => ITENS.find(i => i.id === id).qtd;
+  assert.equal(q('G|Garagem coberta'), 26.52); assert.equal(q('U|Suíte master'), 19.58); assert.equal(q('U|Varanda coberta 2'), 16.84);
+  const sala = ['G|Sala de estar', 'G|Sala de jantar', 'G|Hall de entrada / escada', 'G|Hall dos escritórios'].reduce((s, id) => s + q(id), 0);
+  assert.ok(Math.abs(sala - 70.88) < .011, `sala ${sala}`);
+  assert.equal(q('E|Muro fundos'), 14.11);
+  assert.ok(Object.keys(AREAS_PROJETO).every(id => ITENS.some(i => i.id === id)), 'todo item do projeto existe na lista');
+});
+
+test('backup com m² por item: exporta, edita e importa de volta', () => {
+  const st = {itens: {'G|Home office 1': {nivel: 'custom', preco: 512.5}, 'G|Cozinha': {nivel: 'fora'}}};
+  const linhas = linhasBackup(ITENS, st);
+  const ho1 = linhas.find(l => l.id === 'G|Home office 1');
+  assert.equal(ho1.m2, 6.4); assert.equal(ho1.m2Projeto, 6.4); assert.equal(ho1.dificuldade, 'Personalizado'); assert.equal(ho1.precoPersonalizado, 512.5);
+  ho1.m2 = 6.55; linhas.find(l => l.id === 'U|Closet').dificuldade = 'Média'; linhas.find(l => l.id === 'E|Muro direito').dificuldade = 'Alta';
+  const {cfgs, avisos} = lerLinhasBackup(linhas, ITENS);
+  assert.deepEqual(avisos, []);
+  assert.deepEqual(cfgs['G|Home office 1'], {nivel: 'custom', preco: 512.5, qtd: 6.55});
+  assert.equal(cfgs['G|Cozinha'].nivel, 'fora'); assert.equal(cfgs['U|Closet'].nivel, 'moderada');
+  assert.deepEqual(cfgs['E|Muro direito'], {fator: 100, nivel: 'alta'});
+  const r = orcamento({itens: ITENS, st: {niveis: {baixa: 400, moderada: 500, alta: 600}, nivelCasa: 'baixa', itens: cfgs}, etapas: ETAPAS_PADRAO});
+  assert.ok(Math.abs(r.linhas.find(l => l.id === 'G|Home office 1').custo - 6.55 * 512.5) < .01);
+});
